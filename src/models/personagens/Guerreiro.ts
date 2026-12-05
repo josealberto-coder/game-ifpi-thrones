@@ -1,5 +1,5 @@
-import { Jogador } from "../Jogador";
-import type { ComHabilidade } from "../habilidades.ts";
+import { Jogador } from "../Jogador.js";
+import type { ComHabilidade } from "../habilidades.js";
 
 /**
  * Resistência e força.
@@ -15,7 +15,7 @@ export class Guerreiro extends Jogador implements ComHabilidade {
     readonly nomeAtaque = "Espadada";
     readonly nomeHabilidade = "Golpe Poderoso";
     readonly custoHabilidade = 30;
-
+    
     constructor(nome: string) {
         // vida, ataque, defesa, velocidade, energia
         super(nome, 140, 16, 6, 3, 30);

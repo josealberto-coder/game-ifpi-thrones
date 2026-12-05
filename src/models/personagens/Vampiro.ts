@@ -1,5 +1,5 @@
-import { Jogador } from "../Jogador";
-import type { ComHabilidade } from "../habilidades.ts";
+import { Jogador } from "../Jogador.js";
+import type { ComHabilidade } from "../habilidades.js";
 
 /**
  * Sobrevivência em batalhas longas.

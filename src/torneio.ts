@@ -1,5 +1,5 @@
-import { Batalha } from "./batalha";
-import type { Personagem } from "./models/habilidades";
+import { Batalha } from "./batalha.js";
+import type { Personagem } from "./models/habilidades.js";
 
 export interface ResultadoPartida {
     rodada: number;

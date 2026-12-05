@@ -1,5 +1,5 @@
-import type { Personagem } from "./models/habilidades";
-import { executarAcao, type ResultadoTurno, type TipoAcao } from "./turno";
+import type { Personagem } from "./models/habilidades.js";
+import { executarAcao, type ResultadoTurno, type TipoAcao } from "./turno.js";
 
 /**
  * Duelo 1x1, turno a turno.

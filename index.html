@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Grande Torneio dos Tronos · Reino de IFPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="dist/main.js"></script>
+</head>
+<body>
+<div id="app">
+<header id="topo" class="top" hidden>
+<span class="logo">Grande Torneio dos Tronos</span>
+<nav class="tabs" aria-label="Telas do jogo">
+<button class="tab" data-ir="inicio">Início</button>
+<button class="tab" data-ir="menu">Menu</button>
+<button class="tab" data-ir="equipe">Equipe</button>
+<button class="tab" data-ir="modos">Modos</button>
+<button class="tab" data-ir="arena">Arena</button>
+<button class="tab" data-ir="regras">Regras</button>
+</nav>
+</header>
+<div id="aviso" class="err toast" role="alert" hidden></div>
+<main>
+
+<section class="tela tela-inicio" data-tela="inicio">
+<div class="stage">
+<img src="assets/tela_inicial.jpg" alt="O Grande Torneio dos Tronos, Reino de IFPI: sala do trono com guerreiro, vampiro, maga e assassino de um lado e vilões do outro">
+<button class="hot hot1" data-ir="modos" aria-label="Iniciar torneio"></button>
+<button class="hot hot2" data-ir="equipe" aria-label="Selecionar equipe"></button>
+<button class="hot hot3" data-ir="regras" aria-label="Código de regras"></button>
+<button class="hot-menu" data-ir="menu">Menu principal</button>
+</div>
+</section>
+
+<section class="tela" data-tela="menu" hidden>
+<div class="main centro">
+<div class="titulo-tela"><h1>Menu principal</h1><div class="sub">Reino de IFPI · Trono do Conhecimento</div></div>
+<div class="row" style="gap:36px;justify-content:center"><button class="tile sel" data-ir="equipe"><div class="tbx"><div class="tin"><svg width="80" height="80" viewBox="0 0 64 64" fill="none" stroke="#E3A62F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 50 L48 16 L52 12 L52 20 L18 54 Z"/><path d="M10 40 L24 54 M8 56 L16 48"/></svg></div></div><span class="tl">Selecionar equipe</span></button><button class="tile" data-ir="modos"><div class="tbx"><div class="tin"><svg width="80" height="80" viewBox="0 0 64 64" fill="none" stroke="#E3A62F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 48 L14 20 L26 32 L32 14 L38 32 L50 20 L54 48 Z"/></svg></div></div><span class="tl">Torneio</span></button><button class="tile" disabled aria-disabled="true" title="Em breve"><div class="tbx"><div class="tin"><svg width="80" height="80" viewBox="0 0 64 64" fill="none" stroke="#E3A62F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="26" r="14"/><path d="M22 38 L16 58 L32 50 L48 58 L42 38"/></svg></div></div><span class="tl">Conquistas</span></button><button class="tile" disabled aria-disabled="true" title="Em breve"><div class="tbx"><div class="tin"><svg width="80" height="80" viewBox="0 0 64 64" fill="none" stroke="#E3A62F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="34" width="14" height="22"/><rect x="25" y="16" width="14" height="40"/><rect x="42" y="42" width="14" height="14"/></svg></div></div><span class="tl">Ranking</span></button></div>
+<div class="col" style="gap:12px;align-items:center"><button class="btn" style="width:270px" disabled title="Em breve">Salvar partida</button><button class="btn" style="width:270px" data-ir="inicio">Voltar ao início</button></div>
+<div class="rodape-menu">
+<div class="row" style="align-items:center;gap:12px"><button class="btn sq" aria-label="Ajuda" data-ir="regras"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1820" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.5 2.6C12.5 12.2 12 13 12 14M12 18v.5"/></svg></button><button class="btn pri go" data-ir="modos">Iniciar torneio</button></div>
+</div>
+</div>
+</section>
+
+<section class="tela" data-tela="equipe" hidden>
+<div class="main">
+<div class="box lateral">
+<h2>Recrutar combatente</h2>
+<form id="form-recrutar" autocomplete="off">
+<label class="lbl" for="campo-id">ID</label><input id="campo-id" name="id" placeholder="06">
+<label class="lbl" for="campo-nome">Nome</label><input id="campo-nome" name="nome" placeholder="Nome do combatente">
+<label class="lbl" for="campo-classe">Classe</label><select id="campo-classe" name="classe"></select>
+<button class="btn pri" type="submit" style="width:100%;margin-top:20px">Recrutar</button>
+</form>
+</div>
+<div style="flex:1;min-width:0">
+<h2>Selecionar equipe</h2>
+<p class="sub claro" id="contagem-equipe" aria-live="polite"></p>
+<div id="lista-combatentes" class="grade"></div>
+</div>
+</div>
+</section>
+
+<section class="tela" data-tela="modos" hidden>
+<div class="main">
+<div class="col" style="flex:1;gap:16px">
+<h2 style="margin:0">Escolha o modo de batalha</h2>
+<div id="lista-modos" class="col" style="gap:16px"></div>
+</div>
+<div class="box lateral largo">
+<h2>Lutadores</h2>
+<p class="sub" id="dica-modo"></p>
+<div id="lista-lutadores" class="col" style="gap:10px"></div>
+<button id="btn-iniciar-batalha" class="btn pri" type="button" style="width:100%;margin-top:18px">Entrar na arena</button>
+</div>
+</div>
+</section>
+
+<section class="tela" data-tela="arena" hidden>
+<div class="main" style="flex-direction:column">
+<div id="arena-vazio" class="box">Nenhuma batalha em andamento. Escolha o modo e os lutadores na tela <button class="link" data-ir="modos">Modos</button>.</div>
+<div id="arena-campo" hidden>
+<div class="hd arena-cab"><b id="arena-titulo"></b><span id="arena-vez" aria-live="polite"></span></div>
+<div class="arena-grade">
+<div class="lado" id="lado-a" aria-label="Lado A"></div>
+<div class="box log"><h2>Registro da batalha</h2><ol id="arena-log"></ol></div>
+<div class="lado" id="lado-b" aria-label="Lado B"></div>
+</div>
+<div class="row acoes">
+<button class="btn pri" id="btn-ataque" type="button">Ataque</button>
+<button class="btn" id="btn-habilidade" type="button">Habilidade</button>
+<button class="btn" id="btn-auto" type="button">Turno automático</button>
+</div>
+<div id="arena-fim" class="box resultado" hidden>
+<h2 id="fim-texto"></h2>
+<div class="row"><button class="btn pri" id="btn-avancar" type="button" hidden>Próxima partida</button><button class="btn" data-ir="modos" type="button">Nova batalha</button></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="tela" data-tela="regras" hidden>
+<div class="main" style="flex-direction:column">
+<h2 style="margin:0">Código de regras</h2>
+<div class="grade"><div class="box"><h2>Combatentes</h2><p style="margin:0;line-height:1.55">Cada classe tem vantagens e fraquezas: o Guerreiro aguenta muito mas é lento, o Mago ignora a defesa, o Arqueiro e o Assassino acertam golpes críticos e o Vampiro recupera vida ao atacar.</p></div><div class="box"><h2>Turnos</h2><p style="margin:0;line-height:1.55">Quem é mais rápido começa. Na sua vez, use o ataque básico ou a habilidade especial, que gasta 30 de energia. A energia não se recupera durante o jogo.</p></div><div class="box"><h2>Equipes</h2><p style="margin:0;line-height:1.55">As duas equipes lutam juntas. A cada rodada todos os vivos agem, do mais rápido ao mais lento, e você escolhe qual inimigo atacar.</p></div><div class="box"><h2>Torneio</h2><p style="margin:0;line-height:1.55">Os combatentes se enfrentam em chaves eliminatórias, na ordem da lista. Com número ímpar, o último folga. A vida volta ao máximo antes de cada partida. Quem vencer tudo conquista o Trono do Conhecimento.</p></div></div>
+</div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

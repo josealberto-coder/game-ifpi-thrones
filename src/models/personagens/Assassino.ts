@@ -1,5 +1,5 @@
-import { Jogador } from "../Jogador";
-import { causarDanoIgnorandoDefesa, type ComHabilidade, type GeradorAleatorio } from "../habilidades";
+import { Jogador } from "../Jogador.js";
+import { causarDanoIgnorandoDefesa, type ComHabilidade, type GeradorAleatorio } from "../habilidades.js";
 
 /**
  * Velocidade e crítico.

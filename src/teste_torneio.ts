@@ -1,4 +1,4 @@
-import { Arqueiro, Assassino, Guerreiro, Mago, Torneio, Vampiro } from "./index";
+import { Arqueiro, Assassino, Guerreiro, Mago, Torneio, Vampiro } from "./index.js";
 
 // Os participantes se enfrentam em pares, na ordem da lista (1º x 2º, 3º x 4º...).
 const participantes = [

@@ -1,5 +1,5 @@
-import { Jogador } from "../Jogador";
-import { causarDanoIgnorandoDefesa, type ComHabilidade } from "../habilidades";
+import { Jogador } from "../Jogador.js";
+import { causarDanoIgnorandoDefesa, type ComHabilidade } from "../habilidades.js";
 
 /**
  * Dano mágico.

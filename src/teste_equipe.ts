@@ -1,5 +1,5 @@
 // Duelo de equipe para testar à vontade: troque as equipes e rode  npm run teste:equipe
-import { Arqueiro, Assassino, BatalhaEmEquipe, Guerreiro, Mago, Vampiro, type Equipe } from "./index";
+import { Arqueiro, Assassino, BatalhaEmEquipe, Guerreiro, Mago, Vampiro, type Equipe } from "./index.js";
 
 // Monte as equipes com quantos personagens quiser (Guerreiro, Mago, Arqueiro, Assassino, Vampiro).
 const herois: Equipe = { nome: "Heróis", membros: [new Guerreiro("Aldric"), new Mago("Elara")] };

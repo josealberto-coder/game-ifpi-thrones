@@ -1,4 +1,4 @@
-import type { Personagem } from "./models/habilidades.ts";
+import type { Personagem } from "./models/habilidades.js";
 
 export type TipoAcao = "ataque" | "habilidade";
 

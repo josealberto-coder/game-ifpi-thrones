@@ -1,4 +1,4 @@
-import type { Jogador } from "./Jogador.ts";
+import type { Jogador } from "./Jogador.js";
 
 /**
  * O que todo personagem jogável tem além do que vem de Jogador:

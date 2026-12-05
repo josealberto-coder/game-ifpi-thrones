@@ -1,5 +1,5 @@
-import type { Personagem } from "./models/habilidades.ts";
-import { executarAcao, type ResultadoTurno, type TipoAcao } from "./turno";
+import type { Personagem } from "./models/habilidades.js";
+import { executarAcao, type ResultadoTurno, type TipoAcao } from "./turno.js";
 
 export interface Equipe {
     nome: string;

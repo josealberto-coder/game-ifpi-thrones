@@ -1,5 +1,5 @@
-import { Jogador } from "../Jogador";
-import type { ComHabilidade, GeradorAleatorio } from "../habilidades.ts";
+import { Jogador } from "../Jogador.js";
+import type { ComHabilidade, GeradorAleatorio } from "../habilidades.js";
 
 /**
  * Precisão e crítico.
