@@ -1,3 +1,4 @@
+
 import { CLASSES, type Elenco } from "../index.js";
 import { criarCard, el } from "./dom.js";
 import type { EstadoUI } from "./estado.js";
@@ -10,7 +11,13 @@ export function iniciarEquipe(elenco: Elenco, estado: EstadoUI): void {
     const campoClasse = document.getElementById("campo-classe");
     const lista = document.getElementById("lista-combatentes");
     const contagem = document.getElementById("contagem-equipe");
-    if (!(formulario instanceof HTMLFormElement) || !(campoClasse instanceof HTMLSelectElement) || lista === null || contagem === null) {
+
+    if (
+        !(formulario instanceof HTMLFormElement) ||
+        !(campoClasse instanceof HTMLSelectElement) ||
+        lista === null ||
+        contagem === null
+    ) {
         return;
     }
 
@@ -19,29 +26,46 @@ export function iniciarEquipe(elenco: Elenco, estado: EstadoUI): void {
     const desenhar = (): void => {
         const todos = elenco.todos;
         const naEquipe = todos.filter((c) => estado.estaNaEquipe(c.id)).length;
+
         contagem.textContent = `${todos.length} combatentes · ${naEquipe} na equipe`;
 
         lista.replaceChildren(...todos.map(({ id, personagem }) => {
             const selecionado = estado.estaNaEquipe(id);
-            const botao = el("button", selecionado ? "btn pri" : "btn", selecionado ? "Na equipe" : "Selecionar");
+
+            const botao = el(
+                "button",
+                selecionado ? "btn pri" : "btn",
+                selecionado ? "Na equipe" : "Selecionar"
+            );
+
             botao.type = "button";
             botao.dataset["id"] = id;
             botao.setAttribute("aria-pressed", String(selecionado));
+
             const card = criarCard(personagem, false, botao);
             card.querySelector(".col")?.prepend(el("span", "sub", `ID ${id}`));
+
             if (selecionado) {
                 card.classList.add("selecionado");
             }
+
             return card;
         }));
     };
 
     formulario.addEventListener("submit", (evento) => {
         evento.preventDefault();
+
         const dados = new FormData(formulario);
         const id = String(dados.get("id") ?? "");
+
         try {
-            elenco.recrutar(id, String(dados.get("nome") ?? ""), String(dados.get("classe") ?? ""));
+            elenco.recrutar(
+                id,
+                String(dados.get("nome") ?? ""),
+                String(dados.get("classe") ?? "")
+            );
+
             estado.incluir(id.trim());
             formulario.reset();
             desenhar();
@@ -51,18 +75,21 @@ export function iniciarEquipe(elenco: Elenco, estado: EstadoUI): void {
     });
 
     lista.addEventListener("click", (evento) => {
-        const botao = evento.target instanceof Element ? evento.target.closest<HTMLButtonElement>("button[data-id]") : null;
+        const botao = evento.target instanceof Element
+            ? evento.target.closest<HTMLButtonElement>("button[data-id]")
+            : null;
+
         const id = botao?.dataset["id"];
+
         if (id !== undefined) {
             estado.alternar(id);
             desenhar();
         }
     });
 
-    // Ao voltar para esta tela, os combatentes aparecem inteiros de novo (vida e energia cheias).
-    aoAbrirTela("equipe", () => {
-        elenco.todos.forEach(({ id }) => elenco.renovar(id));
-        desenhar();
-    });
+    // Ao abrir a tela, apenas atualiza a exibição.
+    // A renovação dos personagens acontece na criação de uma nova sessão.
+    aoAbrirTela("equipe", desenhar);
+
     desenhar();
 }
