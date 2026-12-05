@@ -1,46 +1,40 @@
-
 import { Jogador } from "../Jogador";
+import type { ComHabilidade } from "../habilidades.ts";
 
-export class Guerreiro extends Jogador {
+/**
+ * Resistência e força.
+ * Vantagem: muita vida e bom dano físico.
+ * Fraqueza: o mais lento e com pouca energia (só dá para usar a habilidade uma vez por batalha).
+ * Habilidade: Golpe Poderoso, dano físico em dobro.
+ */
+export class Guerreiro extends Jogador implements ComHabilidade {
 
-    private _forca: number;
+    static readonly MULTIPLICADOR_GOLPE_PODEROSO = 2;
 
-    constructor(
-        nome: string,
-        vida: number,
-        ataque: number,
-        defesa: number,
-        velocidade: number,
-        energia: number,
-        forca: number
-    ) {
-        super(nome, vida, ataque, defesa, velocidade, energia);
+    readonly classe = "Guerreiro";
+    readonly nomeAtaque = "Espadada";
+    readonly nomeHabilidade = "Golpe Poderoso";
+    readonly custoHabilidade = 30;
 
-        this._forca = forca;
-    }
-
-    get forca(): number {
-        return this._forca;
+    constructor(nome: string) {
+        // vida, ataque, defesa, velocidade, energia
+        super(nome, 140, 16, 6, 3, 30);
     }
 
     calcularDano(): number {
-        return this.ataque + this._forca;
+        return this.ataque;
     }
 
-    golpePesado(alvo: Jogador): number {
-        const custoEnergia = 30;
+    podeUsarHabilidade(): boolean {
+        return this.energia >= this.custoHabilidade;
+    }
 
-        if (!this.estaVivo() || !alvo.estaVivo()) {
+    usarHabilidade(alvo: Jogador): number {
+        if (!this.estaVivo() || !alvo.estaVivo() || !this.gastarEnergia(this.custoHabilidade)) {
             return 0;
         }
 
-        if (!this.gastarEnergia(custoEnergia)) {
-            return 0;
-        }
-
-        const dano = this.calcularDano() * 1.5;
-
-        return alvo.receberDano(dano);
+        return alvo.receberDano(Math.round(this.ataque * Guerreiro.MULTIPLICADOR_GOLPE_PODEROSO));
     }
 
 }
