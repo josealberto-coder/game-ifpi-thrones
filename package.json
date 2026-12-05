@@ -1,3 +1,4 @@
+
 {
   "name": "game-ifpi-thrones",
   "version": "1.0.0",
@@ -9,7 +10,7 @@
     "serve": "npx --yes serve .",
     "teste:equipe": "tsc && node dist/teste_equipe.js",
     "teste:torneio": "tsc && node dist/teste_torneio.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "tsc && node dist/testes.js"
   },
   "repository": {
     "type": "git",
