@@ -1,0 +1,24 @@
+{
+  "name": "game-ifpi-thrones",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/v95240918-sudo/game-ifpi-thrones.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/v95240918-sudo/game-ifpi-thrones/issues"
+  },
+  "homepage": "https://github.com/v95240918-sudo/game-ifpi-thrones#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
