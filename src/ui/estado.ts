@@ -12,6 +12,7 @@ export class EstadoUI {
     private _sessao: SessaoBatalha | null = null;
     private _alvo: Personagem | null = null;
     private _log: string[] = [];
+    private _falaJuiz = "Sejam bem-vindos à arena! Que comece o combate!";
 
     estaNaEquipe(id: string): boolean {
         return this._naEquipe.has(id);
@@ -53,6 +54,7 @@ export class EstadoUI {
         this._sessao = valor;
         this._alvo = null;
         this._log = [];
+        this._falaJuiz = "Sejam bem-vindos à arena! Que comece o combate!";
     }
 
     get alvo(): Personagem | null {
@@ -65,6 +67,14 @@ export class EstadoUI {
 
     get log(): string[] {
         return this._log;
+    }
+
+    get falaJuiz(): string {
+        return this._falaJuiz;
+    }
+
+    set falaJuiz(valor: string) {
+        this._falaJuiz = valor;
     }
 
 }

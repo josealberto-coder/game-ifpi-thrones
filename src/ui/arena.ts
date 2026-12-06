@@ -18,13 +18,14 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     const ladoA = obter("lado-a");
     const ladoB = obter("lado-b");
     const log = obter("arena-log");
+    const falaJuiz = obter("juiz-fala");
     const fim = obter("arena-fim");
     const textoFim = obter("fim-texto");
     const avancar = obter("btn-avancar");
     const ataque = obter<HTMLButtonElement>("btn-ataque");
     const habilidade = obter<HTMLButtonElement>("btn-habilidade");
     const automatico = obter<HTMLButtonElement>("btn-auto");
-    if (!vazio || !campo || !titulo || !vez || !ladoA || !ladoB || !log || !fim || !textoFim || !avancar || !ataque || !habilidade || !automatico) {
+    if (!vazio || !campo || !titulo || !vez || !ladoA || !ladoB || !log || !falaJuiz || !fim || !textoFim || !avancar || !ataque || !habilidade || !automatico) {
         return;
     }
 
@@ -42,6 +43,7 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     const fase = sessao.fase();
 
     titulo.textContent = `${sessao.titulo} · ${sessao.subtitulo()}`;
+    falaJuiz.textContent = estado.falaJuiz;
     vez.textContent = vezDe === null ? "" : `Vez de ${vezDe.nome} (${vezDe.classe})`;
 
     const painel = (membros: readonly Personagem[]): HTMLElement[] => membros.map((p) => {
@@ -87,9 +89,28 @@ export function iniciarArena(estado: EstadoUI): void {
             return;
         }
         try {
+            const personagemDaVez = sessao.vezDe();
+            const contexto = sessao.subtitulo();
             const linha = acao(sessao);
             if (linha !== null) {
                 estado.log.push(linha);
+
+                if (personagemDaVez !== null) {
+                    const equipe = sessao.titulo === "Equipes"
+                        ? (sessao.ladoA().includes(personagemDaVez) ? "Equipe A" : "Equipe B")
+                        : sessao.titulo === "Torneio" ? "Confronto do torneio" : "Duelo";
+
+                    if (sessao.fase() !== "jogando") {
+                        estado.falaJuiz = `Fim de combate! ${linha} ${sessao.mensagemFinal()}`;
+                    } else {
+                        estado.falaJuiz = `${contexto}! ${equipe}: ${personagemDaVez.nome} entrou em ação. ${linha}`;
+                    }
+                } else {
+                    const proximo = sessao.vezDe();
+                    estado.falaJuiz = proximo === null
+                        ? "O torneio chegou ao fim! Que vença o melhor!"
+                        : `Atenção! ${linha} O próximo a entrar na arena é ${proximo.nome}!`;
+                }
             }
         } catch (erro) {
             mostrarErro(erro);
