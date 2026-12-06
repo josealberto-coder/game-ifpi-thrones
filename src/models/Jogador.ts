@@ -104,4 +104,11 @@ export abstract class Jogador {
         return true;
     }
 
+
+    /** Recupera energia durante o combate sem ultrapassar o limite da classe. */
+    recuperarEnergia(valor: number): void {
+        if (valor <= 0 || !this.estaVivo()) return;
+        this._energia = Math.min(this._energia + valor, this._energiaMaxima);
+    }
+
 }

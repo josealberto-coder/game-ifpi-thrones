@@ -33,8 +33,8 @@ const MODOS: readonly InfoModo[] = [
     {
         id: "duelo",
         nome: "Duelo",
-        descricao: "Dois combatentes lutam turno a turno. O mais rápido começa.",
-        dica: "Escolha exatamente um Lutador 1 e um Lutador 2.",
+        descricao: "Dois combatentes entram em uma luta arcade em tempo real, com movimentação, saltos, golpes e habilidades especiais.",
+        dica: "Escolha um Lutador 1 e um Lutador 2. O jogador controla o Lutador 1; o rival é controlado pela arena.",
         opcoes: [["", "Fora"], ["A", "Lutador 1"], ["B", "Lutador 2"]],
     },
 ];

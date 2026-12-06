@@ -1,0 +1,104 @@
+{
+  "rendering": {
+    "alpha": "binary >=128",
+    "outline": "#0E0A14",
+    "outline_px": 1,
+    "filter": "nearest",
+    "smoothing": false,
+    "frames_per_sheet": 6,
+    "cell": {
+      "width": 384,
+      "height": 432
+    },
+    "pivot": "bottom-center",
+    "base_viewport": {
+      "width": 480,
+      "height": 270
+    }
+  },
+  "classes": {
+    "Guerreiro": {
+      "ouro": [
+        "#FFF394",
+        "#F5B82E",
+        "#C47A14",
+        "#7A3E08"
+      ],
+      "capa": [
+        "#E84A4A",
+        "#B82228",
+        "#7D1119",
+        "#47080E"
+      ],
+      "metal": [
+        "#FFFFFF",
+        "#B8C4D4",
+        "#768499",
+        "#434D5E"
+      ]
+    },
+    "Mago": {
+      "manto": [
+        "#5CA8FF",
+        "#246BCE",
+        "#164294",
+        "#0C2359"
+      ],
+      "barba": [
+        "#FFFFFF",
+        "#D4DCE8",
+        "#94A3B8",
+        "#5B6980"
+      ],
+      "cristal": [
+        "#B8FFFF",
+        "#38E8FF",
+        "#0099CC",
+        "#00527A"
+      ]
+    },
+    "Arqueiro": {
+      "tecido": [
+        "#6CD95B",
+        "#389E34",
+        "#1F6B24",
+        "#103D16"
+      ],
+      "couro": [
+        "#C4844B",
+        "#8C5228",
+        "#5C3114",
+        "#361908"
+      ]
+    },
+    "Vampiro": {
+      "pele": [
+        "#F2F4F8",
+        "#C8D0DC",
+        "#8E99AB",
+        "#576173"
+      ],
+      "aura": "#D91426",
+      "capa": [
+        "#262430",
+        "#8F111E",
+        "#121017"
+      ]
+    },
+    "Assassino": {
+      "traje": [
+        "#4A4D5E",
+        "#2D2F3B",
+        "#1B1C24",
+        "#0D0E12"
+      ],
+      "olhos": "#FFFFFF",
+      "adagas": [
+        "#FFFFFF",
+        "#D0D8E4",
+        "#828D9E",
+        "#48505E"
+      ]
+    }
+  }
+}

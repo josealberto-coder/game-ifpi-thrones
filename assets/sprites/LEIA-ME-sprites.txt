@@ -1,0 +1,20 @@
+SPRITES 16-BIT — IFPI THRONES
+
+Arquivos originais:
+- guerreiro-sprites.png
+- mago-sprites.png
+- arqueiro-sprites.png
+- vampiro-sprites.png
+- assassino-sprites.png
+
+Arquivos usados pelo duelo:
+- guerreiro-sprites-polido.png
+- mago-sprites-polido.png
+- arqueiro-sprites-polido.png
+- vampiro-sprites-polido.png
+- assassino-sprites-polido.png
+
+Cada folha possui seis células horizontais (384 x 432 px). As versões polidas mantêm a arte original, com transparência binária, paleta limitada sem dithering e contorno externo de 1 px. O renderizador utiliza nearest-neighbor/pixelated e efeitos específicos por classe. Consulte PIPELINE-16BIT.md e PALETAS-16BIT.json.
+
+Mecânica: src/ui/duelo-arcade.ts
+Modelos e atributos: src/models/personagens/

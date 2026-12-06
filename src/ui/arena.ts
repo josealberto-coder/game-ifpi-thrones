@@ -1,9 +1,13 @@
 import type { Personagem, TipoAcao } from "../index.js";
-import { criarCard, el } from "./dom.js";
+import { criarCard } from "./dom.js";
+import { iniciarDueloArcade } from "./duelo-arcade.js";
 import type { EstadoUI } from "./estado.js";
 import { mostrarErro } from "./mensagens.js";
 import { aoAbrirTela } from "./navegacao.js";
 import type { SessaoBatalha } from "./sessoes.js";
+
+let sessaoArcadeAtual: SessaoBatalha | null = null;
+let pararArcade: (() => void) | null = null;
 
 function obter<T extends HTMLElement>(id: string): T | null {
     return document.getElementById(id) as T | null;
@@ -17,24 +21,38 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     const vez = obter("arena-vez");
     const ladoA = obter("lado-a");
     const ladoB = obter("lado-b");
-    const log = obter("arena-log");
+    const palco = obter("duelo-palco");
     const falaJuiz = obter("juiz-fala");
+    const juiz = campo?.querySelector<HTMLElement>(".juiz");
+    const grade = campo?.querySelector<HTMLElement>(".arena-grade");
+    const acoes = campo?.querySelector<HTMLElement>(".acoes");
+    const indicadorVez = obter("arena-vez");
     const fim = obter("arena-fim");
     const textoFim = obter("fim-texto");
     const avancar = obter("btn-avancar");
     const ataque = obter<HTMLButtonElement>("btn-ataque");
     const habilidade = obter<HTMLButtonElement>("btn-habilidade");
     const automatico = obter<HTMLButtonElement>("btn-auto");
-    if (!vazio || !campo || !titulo || !vez || !ladoA || !ladoB || !log || !falaJuiz || !fim || !textoFim || !avancar || !ataque || !habilidade || !automatico) {
+    if (!vazio || !campo || !titulo || !vez || !ladoA || !ladoB || !falaJuiz || !fim || !textoFim || !avancar || !ataque || !habilidade || !automatico) {
         return;
     }
 
     vazio.hidden = sessao !== null;
     campo.hidden = sessao === null;
     if (sessao === null) {
+        pararArcade?.();
+        pararArcade = null;
+        sessaoArcadeAtual = null;
         return;
     }
 
+    const duelo = sessao.titulo === "Duelo";
+    if (!duelo && sessaoArcadeAtual !== null) {
+        pararArcade?.();
+        pararArcade = null;
+        sessaoArcadeAtual = null;
+    }
+    campo.classList.toggle("duelo-mode", duelo);
     const alvos = sessao.alvos();
     if (estado.alvo === null || !alvos.includes(estado.alvo)) {
         estado.alvo = alvos[0] ?? null;
@@ -42,9 +60,13 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     const vezDe = sessao.vezDe();
     const fase = sessao.fase();
 
-    titulo.textContent = `${sessao.titulo} · ${sessao.subtitulo()}`;
+    titulo.textContent = duelo ? `KOMBAT · ${sessao.subtitulo()}` : `${sessao.titulo} · ${sessao.subtitulo()}`;
     falaJuiz.textContent = estado.falaJuiz;
-    vez.textContent = vezDe === null ? "" : `Vez de ${vezDe.nome} (${vezDe.classe})`;
+    if (juiz) juiz.hidden = duelo;
+    if (grade) grade.hidden = duelo;
+    if (acoes) acoes.hidden = duelo;
+    if (indicadorVez) indicadorVez.hidden = duelo;
+    vez.textContent = vezDe === null ? (duelo ? "FIM DE COMBATE" : "") : duelo ? `▶ VEZ DE ${vezDe.nome.toUpperCase()} ◀` : `Vez de ${vezDe.nome} (${vezDe.classe})`;
 
     const painel = (membros: readonly Personagem[]): HTMLElement[] => membros.map((p) => {
         const card = criarCard(p, true);
@@ -67,14 +89,24 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     ladoA.replaceChildren(...painel(sessao.ladoA()));
     ladoB.replaceChildren(...painel(sessao.ladoB()));
 
-    log.replaceChildren(...estado.log.slice(-14).map((linha) => el("li", undefined, linha)));
+    if (palco) {
+        palco.hidden = !duelo;
+        if (duelo && sessaoArcadeAtual !== sessao) {
+            pararArcade?.();
+            const [a, b] = [sessao.ladoA()[0], sessao.ladoB()[0]];
+            if (a && b) pararArcade = iniciarDueloArcade(palco, a, b);
+            sessaoArcadeAtual = sessao;
+        }
+    }
+
 
     const jogando = fase === "jogando" && vezDe !== null;
     ataque.disabled = !jogando;
     habilidade.disabled = !jogando || !vezDe.podeUsarHabilidade();
     automatico.disabled = !jogando;
-    ataque.textContent = vezDe === null ? "Ataque" : vezDe.nomeAtaque;
-    habilidade.textContent = vezDe === null ? "Habilidade" : `${vezDe.nomeHabilidade} (${vezDe.custoHabilidade} energia)`;
+    automatico.textContent = duelo ? "LUTA AUTOMÁTICA" : "Turno automático";
+    ataque.textContent = vezDe === null ? "ATAQUE" : duelo ? `⚔ ${vezDe.nomeAtaque}` : vezDe.nomeAtaque;
+    habilidade.textContent = vezDe === null ? "HABILIDADE" : duelo ? `✦ ${vezDe.nomeHabilidade} · ${vezDe.custoHabilidade} EN` : `${vezDe.nomeHabilidade} (${vezDe.custoHabilidade} energia)`;
 
     fim.hidden = fase === "jogando";
     textoFim.textContent = sessao.mensagemFinal();
@@ -83,7 +115,7 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
 
 /** Liga os botões da arena às ações da sessão (Batalha, BatalhaEmEquipe ou Torneio). */
 export function iniciarArena(estado: EstadoUI): void {
-    const executar = (acao: (sessao: SessaoBatalha) => string | null): void => {
+    const executar = (acao: (sessao: SessaoBatalha) => string | null, tipo?: TipoAcao): void => {
         const sessao = estado.sessao;
         if (sessao === null) {
             return;
@@ -91,7 +123,9 @@ export function iniciarArena(estado: EstadoUI): void {
         try {
             const personagemDaVez = sessao.vezDe();
             const contexto = sessao.subtitulo();
+            const alvoDaVez = estado.alvo;
             const linha = acao(sessao);
+
             if (linha !== null) {
                 estado.log.push(linha);
 
@@ -117,7 +151,7 @@ export function iniciarArena(estado: EstadoUI): void {
         }
         desenharArena(sessao, estado);
     };
-    const jogar = (tipo: TipoAcao): void => executar((s) => s.jogar(tipo, estado.alvo).descricao);
+    const jogar = (tipo: TipoAcao): void => executar((s) => s.jogar(tipo, estado.alvo).descricao, tipo);
 
     document.getElementById("btn-ataque")?.addEventListener("click", () => jogar("ataque"));
     document.getElementById("btn-habilidade")?.addEventListener("click", () => jogar("habilidade"));

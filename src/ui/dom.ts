@@ -29,7 +29,7 @@ export function barra(rotulo: string, valor: number, maximo: number): HTMLElemen
 }
 
 export function retratoDe(classe: string): string {
-    return `assets/retratos/${classe.toLowerCase()}.png`;
+    return `assets/personagens/${classe.toLowerCase()}.png`;
 }
 
 /** Card de um personagem. `extra` (ex.: um botão) entra no fim da coluna de informações. */
@@ -39,9 +39,10 @@ export function criarCard(p: Personagem, compacto: boolean, extra?: HTMLElement)
         card.classList.add("derrotado");
     }
 
-    const retrato = el("img", "pt");
+    const retrato = el("img", "pt personagem-sprite");
     retrato.src = retratoDe(p.classe);
-    retrato.alt = `Retrato de ${p.nome}, ${p.classe}`;
+    retrato.alt = `Personagem ${p.classe}: ${p.nome}`;
+    retrato.loading = "lazy";
 
     const info = el("div", "col");
     info.style.flex = "1";

@@ -45,7 +45,7 @@ export class SessaoDuelo implements SessaoBatalha {
     }
 
     subtitulo(): string {
-        return `Turno ${this._batalha.registro.length + 1}`;
+        return "Combate em tempo real";
     }
 
     ladoA(): readonly Personagem[] {
