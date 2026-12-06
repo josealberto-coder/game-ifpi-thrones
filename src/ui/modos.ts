@@ -157,6 +157,13 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         try {
             const sessao = montarSessao();
             estado.sessao = sessao;
+            const primeiro = sessao.vezDe();
+            if (primeiro !== null) {
+                const equipe = sessao.titulo === "Equipes"
+                    ? (sessao.ladoA().includes(primeiro) ? "Equipe A" : "Equipe B")
+                    : sessao.titulo === "Torneio" ? "primeiro confronto" : "duelo";
+                estado.falaJuiz = `Atenção, competidores! ${sessao.subtitulo()} começa agora. ${equipe}: ${primeiro.nome} está preparado para agir!`;
+            }
             desenharArena(sessao, estado);
             irPara("arena");
         } catch (erro) {
