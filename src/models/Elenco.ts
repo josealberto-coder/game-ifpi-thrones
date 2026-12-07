@@ -1,4 +1,4 @@
-import { JogadorDuplicadoError, JogadorNaoEncontradoError } from "../erros.js";
+import { JogadorDuplicadoError, JogadorNaoEncontradoError, DadosObrigatoriosError, ClasseDesconhecidaError } from "../erros.js";
 import type { Personagem } from "./habilidades.js";
 import { Arqueiro } from "./personagens/Arqueiro.js";
 import { Assassino } from "./personagens/Assassino.js";
@@ -39,13 +39,13 @@ export class Elenco {
         const idLimpo = id.trim();
         const nomeLimpo = nome.trim();
         if (idLimpo === "" || nomeLimpo === "") {
-            throw new Error("Informe o ID e o nome do combatente.");
+            throw new DadosObrigatoriosError();
         }
         if (this._registros.has(idLimpo)) {
             throw new JogadorDuplicadoError(idLimpo);
         }
         if (!ehClasse(classe)) {
-            throw new Error(`Classe desconhecida: ${classe}.`);
+            throw new ClasseDesconhecidaError(classe);
         }
 
         const personagem = criar(classe, nomeLimpo);

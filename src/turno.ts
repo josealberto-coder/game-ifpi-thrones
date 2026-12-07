@@ -1,3 +1,4 @@
+import { EnergiaInsuficienteError } from "./erros.js";
 import type { Personagem } from "./models/habilidades.js";
 
 export type TipoAcao = "ataque" | "habilidade";
@@ -19,7 +20,7 @@ export interface ResultadoTurno {
 /** Faz a ação do atacante contra o alvo e descreve o que aconteceu. Usado no duelo 1x1 e no de equipe. */
 export function executarAcao(atacante: Personagem, alvo: Personagem, tipo: TipoAcao): ResultadoTurno {
     if (tipo === "habilidade" && !atacante.podeUsarHabilidade()) {
-        throw new Error(`${atacante.nome} não tem energia para ${atacante.nomeHabilidade}.`);
+        throw new EnergiaInsuficienteError(atacante.nome, atacante.nomeHabilidade);
     }
 
     const vidaAntes = atacante.vida;

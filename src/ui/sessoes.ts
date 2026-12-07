@@ -1,3 +1,4 @@
+import { TorneioFinalizadoError, AlvoNaoSelecionadoError } from "../erros.js";
 import {
     Batalha,
     BatalhaEmEquipe,
@@ -122,7 +123,7 @@ export class SessaoEquipes implements SessaoBatalha {
 
     jogar(tipo: TipoAcao, alvo: Personagem | null): ResultadoTurno {
         if (alvo === null) {
-            throw new Error("Escolha um inimigo como alvo.");
+            throw new AlvoNaoSelecionadoError();
         }
         return this._batalha.jogar(tipo, alvo);
     }
@@ -216,7 +217,7 @@ export class SessaoTorneio implements SessaoBatalha {
     private partida(): Batalha {
         const partida = this._torneio.partidaAtual;
         if (partida === null) {
-            throw new Error("O torneio já terminou.");
+            throw new TorneioFinalizadoError();
         }
         return partida;
     }

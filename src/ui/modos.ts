@@ -1,3 +1,4 @@
+import { SelecaoDueloInvalidaError } from "../erros.js";
 import { type Elenco, type Personagem } from "../index.js";
 import { el, retratoDe } from "./dom.js";
 import type { EstadoUI, ModoId } from "./estado.js";
@@ -127,7 +128,7 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         if (estado.modo === "duelo") {
             const [a, b] = [ladoA[0], ladoB[0]];
             if (ladoA.length !== 1 || ladoB.length !== 1 || a === undefined || b === undefined) {
-                throw new Error("No duelo, escolha exatamente um Lutador 1 e um Lutador 2.");
+                throw new SelecaoDueloInvalidaError();
             }
             return new SessaoDuelo(a, b);
         }

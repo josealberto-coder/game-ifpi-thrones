@@ -1,3 +1,4 @@
+import { ParticipantesInsuficientesError, PersonagemDuplicadoNoTorneioError, PersonagemMortoError, TorneioFinalizadoError, PartidaNaoFinalizadaError, LimiteDeTurnosError } from "./erros.js";
 import { Batalha } from "./batalha.js";
 import type { Personagem } from "./models/habilidades.js";
 
@@ -34,13 +35,13 @@ export class Torneio {
 
     constructor(participantes: readonly Personagem[]) {
         if (participantes.length < 2) {
-            throw new Error("O torneio precisa de pelo menos dois participantes.");
+            throw new ParticipantesInsuficientesError();
         }
         if (new Set(participantes).size !== participantes.length) {
-            throw new Error("O mesmo personagem não pode entrar duas vezes no torneio.");
+            throw new PersonagemDuplicadoNoTorneioError();
         }
         if (participantes.some((p) => !p.estaVivo())) {
-            throw new Error("Todos os participantes precisam estar vivos para começar.");
+            throw new PersonagemMortoError();
         }
         this.competidores = [...participantes];
         this.iniciarRodada();
@@ -82,10 +83,10 @@ export class Torneio {
     avancar(): Batalha | null {
         const partida = this._partida;
         if (partida === null) {
-            throw new Error("O torneio já terminou.");
+            throw new TorneioFinalizadoError();
         }
         if (!partida.terminou) {
-            throw new Error("A partida atual ainda não terminou.");
+            throw new PartidaNaoFinalizadaError();
         }
 
         const [a, b] = this.confrontoAtual();
@@ -114,7 +115,8 @@ export class Torneio {
             while (!partida.terminou) {
                 if (partida.registro.length >= limiteDeTurnosPorPartida) {
                     const [a, b] = this.confrontoAtual();
-                    throw new Error(`A partida entre ${a.nome} e ${b.nome} passou de ${limiteDeTurnosPorPartida} turnos.`);
+                    
+                    throw new LimiteDeTurnosError(a.nome, b.nome, limiteDeTurnosPorPartida);
                 }
                 partida.jogarAutomatico();
             }

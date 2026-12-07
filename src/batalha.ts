@@ -1,3 +1,4 @@
+import { MesmoPersonagemError, PersonagemMortoError, BatalhaFinalizadaError, LimiteDeTurnosError } from "./erros.js";
 import type { Personagem } from "./models/habilidades.js";
 import { executarAcao, type ResultadoTurno, type TipoAcao } from "./turno.js";
 
@@ -15,10 +16,10 @@ export class Batalha {
 
     constructor(a: Personagem, b: Personagem) {
         if (a === b) {
-            throw new Error("Um personagem não pode batalhar contra si mesmo.");
+            throw new MesmoPersonagemError();
         }
         if (!a.estaVivo() || !b.estaVivo()) {
-            throw new Error("Os dois personagens precisam estar vivos para batalhar.");
+            throw new PersonagemMortoError();
         }
         this.ordem = b.velocidade > a.velocidade ? [b, a] : [a, b];
     }
@@ -52,7 +53,7 @@ export class Batalha {
     /** O jogador da vez faz a ação escolhida contra o oponente, e a vez passa para o outro. */
     jogar(tipo: TipoAcao): ResultadoTurno {
         if (this.terminou) {
-            throw new Error("A batalha já terminou.");
+            throw new BatalhaFinalizadaError();
         }
 
         const resultado = executarAcao(this.vezDe, this.oponente, tipo);
@@ -82,7 +83,7 @@ export function duelar(a: Personagem, b: Personagem, limiteDeTurnos = 1000): Rel
     const batalha = new Batalha(a, b);
     while (!batalha.terminou) {
         if (batalha.registro.length >= limiteDeTurnos) {
-            throw new Error(`A batalha entre ${a.nome} e ${b.nome} passou de ${limiteDeTurnos} turnos.`);
+            throw new LimiteDeTurnosError(a.nome, b.nome, limiteDeTurnos);
         }
         batalha.jogarAutomatico();
     }
