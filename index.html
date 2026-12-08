@@ -19,6 +19,7 @@
 <button class="tab" data-ir="menu">Menu</button>
 <button class="tab" data-ir="equipe">Equipe</button>
 <button class="tab" data-ir="modos">Modos</button>
+<button class="tab" data-ir="torneio">Torneio</button>
 <button class="tab" data-ir="arena">Arena</button>
 <button class="tab" data-ir="regras">Regras</button>
 </nav>
@@ -77,13 +78,60 @@
 <h2>Lutadores</h2>
 <p class="sub" id="dica-modo"></p>
 <div id="lista-lutadores" class="col" style="gap:10px"></div>
+<div id="opcoes-torneio" hidden>
+<label class="lbl" for="campo-motor">Como as partidas são jogadas</label>
+<select id="campo-motor"></select>
+</div>
 <div id="opcoes-luta" hidden>
+<div id="bloco-quem">
 <label class="lbl" for="campo-quem">Quem joga</label>
 <select id="campo-quem"></select>
+</div>
 <label class="lbl" for="campo-dificuldade">Dificuldade do computador</label>
 <select id="campo-dificuldade"></select>
 </div>
+<div id="opcoes-torneio-fim" hidden>
+<div id="bloco-seu-combatente" hidden>
+<label class="lbl" for="campo-seu-combatente">Seu combatente</label>
+<select id="campo-seu-combatente"></select>
+</div>
+<label class="lbl" for="campo-sorteio">Chaves</label>
+<select id="campo-sorteio">
+<option value="sorteio">Sorteio aleatório</option>
+<option value="ordem">Ordem da lista</option>
+</select>
+<p class="sub" id="dica-torneio"></p>
+</div>
 <button id="btn-iniciar-batalha" class="btn pri" type="button" style="width:100%;margin-top:18px">Entrar na arena</button>
+</div>
+</div>
+</section>
+
+<section class="tela" data-tela="torneio" hidden>
+<div class="main" style="flex-direction:column">
+<div id="torneio-vazio" class="box">Nenhum torneio em andamento. Marque os participantes e abra o chaveamento na tela <button class="link" data-ir="modos">Modos</button>.</div>
+<div id="torneio-conteudo" class="col" style="gap:18px" hidden>
+<div class="hd arena-cab"><b id="torneio-titulo"></b><span id="torneio-etapa" aria-live="polite"></span></div>
+<div id="torneio-confronto" class="box">
+<h2>Próximo confronto</h2>
+<div id="torneio-cartaz"></div>
+<div id="torneio-acoes" class="row torneio-acoes">
+<button class="btn pri" id="btn-torneio-lutar" type="button">Jogar a partida</button>
+<button class="btn pri" id="btn-torneio-ate-sua-luta" type="button" hidden>Simular até a sua luta</button><button class="btn" id="btn-torneio-simular" type="button">Simular esta partida</button>
+<button class="btn" id="btn-torneio-simular-tudo" type="button">Simular o torneio</button>
+<span class="sub torneio-aviso" aria-live="polite"></span>
+</div>
+</div>
+<div id="torneio-campeao" class="box resultado" hidden></div>
+<div class="box">
+<h2>Chaveamento</h2>
+<div id="torneio-chave" class="chave"></div>
+</div>
+<div class="grade">
+<div class="box"><h2>Histórico das partidas</h2><div id="torneio-historico"></div></div>
+<div class="box"><h2>Estatísticas</h2><div id="torneio-estatisticas"></div></div>
+</div>
+<div class="row"><button class="btn" data-ir="modos" type="button">Montar outro torneio</button></div>
 </div>
 </div>
 </section>
@@ -104,7 +152,7 @@
 <div class="row luta-barra">
 <button class="btn" id="btn-luta-pausa" type="button">Pausar</button>
 <button class="btn" id="btn-luta-som" type="button" aria-pressed="true">Som: ligado</button>
-<button class="btn" data-ir="modos" type="button">Sair da luta</button>
+<button class="btn" id="btn-luta-sair" data-ir="modos" type="button">Sair da luta</button>
 </div>
 <div id="luta-toque" class="luta-toque" aria-label="Controles de toque">
 <div class="dpad">
@@ -124,7 +172,7 @@
 <div id="luta-fim" class="box resultado" hidden>
 <h2 id="luta-fim-texto"></h2>
 <p class="sub" id="luta-fim-detalhe"></p>
-<div class="row"><button class="btn pri" id="btn-luta-revanche" type="button">Revanche</button><button class="btn" data-ir="modos" type="button">Nova batalha</button></div>
+<div class="row"><button class="btn pri" id="btn-luta-revanche" type="button">Revanche</button><button class="btn pri" id="btn-luta-torneio" data-ir="torneio" type="button" hidden>Voltar ao torneio</button><button class="btn" id="btn-luta-nova" data-ir="modos" type="button">Nova batalha</button></div>
 </div>
 </div>
 <div id="arena-campo" hidden>
@@ -134,7 +182,7 @@
 <div class="juiz-conteudo">
 <div class="juiz-nome">Professor Ely <span>· Juiz Supremo</span></div>
 <div class="juiz-balao"><p id="juiz-fala">Sejam bem-vindos à arena! Que comece o combate!</p></div>
-</div>npm runnbui
+</div>
 </div>
 <div id="duelo-palco" class="duelo-palco" aria-label="Arena de combate" hidden></div>
 <div class="arena-grade">
@@ -148,7 +196,7 @@
 </div>
 <div id="arena-fim" class="box resultado" hidden>
 <h2 id="fim-texto"></h2>
-<div class="row"><button class="btn pri" id="btn-avancar" type="button" hidden>Próxima partida</button><button class="btn" data-ir="modos" type="button">Nova batalha</button></div>
+<div class="row"><button class="btn pri" id="btn-avancar" type="button" hidden>Próxima partida</button><button class="btn pri" id="btn-arena-torneio" data-ir="torneio" type="button" hidden>Voltar ao torneio</button><button class="btn" id="btn-arena-nova" data-ir="modos" type="button">Nova batalha</button></div>
 </div>
 </div>
 </div>
@@ -157,7 +205,7 @@
 <section class="tela" data-tela="regras" hidden>
 <div class="main" style="flex-direction:column">
 <h2 style="margin:0">Código de regras</h2>
-<div class="grade"><div class="box"><h2>Combatentes</h2><p style="margin:0;line-height:1.55">Cada classe tem vantagens e fraquezas: o Guerreiro aguenta muito mas é lento, o Mago ignora a defesa, o Arqueiro e o Assassino acertam golpes críticos e o Vampiro recupera vida ao atacar.</p></div><div class="box"><h2>Turnos</h2><p style="margin:0;line-height:1.55">Quem é mais rápido começa. Na sua vez, use o ataque básico ou a habilidade especial, que gasta 30 de energia. A energia não se recupera durante o jogo.</p></div><div class="box"><h2>Equipes</h2><p style="margin:0;line-height:1.55">As duas equipes lutam juntas. A cada rodada todos os vivos agem, do mais rápido ao mais lento, e você escolhe qual inimigo atacar.</p></div><div class="box"><h2>Torneio</h2><p style="margin:0;line-height:1.55">Os combatentes se enfrentam em chaves eliminatórias, na ordem da lista. Com número ímpar, o último folga. A vida volta ao máximo antes de cada partida. Quem vencer tudo conquista o Trono do Conhecimento.</p></div></div>
+<div class="grade"><div class="box"><h2>Combatentes</h2><p style="margin:0;line-height:1.55">Cada classe tem vantagens e fraquezas: o Guerreiro aguenta muito mas é lento, o Mago ignora a defesa, o Arqueiro e o Assassino acertam golpes críticos e o Vampiro recupera vida ao atacar.</p></div><div class="box"><h2>Turnos</h2><p style="margin:0;line-height:1.55">Quem é mais rápido começa. Na sua vez, use o ataque básico ou a habilidade especial, que gasta 30 de energia. A energia não se recupera durante o jogo.</p></div><div class="box"><h2>Equipes</h2><p style="margin:0;line-height:1.55">As duas equipes lutam juntas. A cada rodada todos os vivos agem, do mais rápido ao mais lento, e você escolhe qual inimigo atacar.</p></div><div class="box"><h2>Torneio</h2><p style="margin:0;line-height:1.55">Os combatentes se enfrentam em chaves eliminatórias, com a ordem sorteada ou a da lista. Com número ímpar, o último folga e abre a rodada seguinte. Cada partida pode ser jogada por turnos ou no arcade em tempo real, assistida ou simulada, e começa com vida e energia cheias. Quem vencer tudo conquista o Trono do Conhecimento.</p></div></div>
 </div>
 </section>
 

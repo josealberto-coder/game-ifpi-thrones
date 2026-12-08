@@ -1,5 +1,6 @@
 import type { Personagem } from "../index.js";
 import type { Dificuldade } from "../index.js";
+import type { Campeonato, MotorDeTorneio } from "./campeonato.js";
 import type { QuemJoga, SessaoBatalha, SessaoLuta } from "./sessoes.js";
 
 export type ModoId = "torneio" | "equipes" | "duelo" | "mortal";
@@ -17,6 +18,10 @@ export class EstadoUI {
     private _quemJoga: QuemJoga = "p1-cpu";
     private _dificuldade: Dificuldade = "normal";
     private _falaJuiz = "Sejam bem-vindos à arena! Que comece o combate!";
+    private _campeonato: Campeonato | null = null;
+    private _motorDoTorneio: MotorDeTorneio = "arcade";
+    private _sortearChave = true;
+    private _seuCombatente: string | null = null;
 
     estaNaEquipe(id: string): boolean {
         return this._naEquipe.has(id);
@@ -99,6 +104,40 @@ export class EstadoUI {
 
     set dificuldade(valor: Dificuldade) {
         this._dificuldade = valor;
+    }
+
+    /** O torneio em andamento, com a chave e o histórico. */
+    get campeonato(): Campeonato | null {
+        return this._campeonato;
+    }
+
+    set campeonato(valor: Campeonato | null) {
+        this._campeonato = valor;
+    }
+
+    get motorDoTorneio(): MotorDeTorneio {
+        return this._motorDoTorneio;
+    }
+
+    set motorDoTorneio(valor: MotorDeTorneio) {
+        this._motorDoTorneio = valor;
+    }
+
+    get sortearChave(): boolean {
+        return this._sortearChave;
+    }
+
+    set sortearChave(valor: boolean) {
+        this._sortearChave = valor;
+    }
+
+    /** Id do combatente que você controla no torneio arcade; null para assistir a tudo. */
+    get seuCombatente(): string | null {
+        return this._seuCombatente;
+    }
+
+    set seuCombatente(valor: string | null) {
+        this._seuCombatente = valor;
     }
 
 }

@@ -1,4 +1,5 @@
 import { Batalha } from "./batalha.js";
+import { Chaveamento, type Confronto, type OpcoesDeChaveamento } from "./chaveamento.js";
 import type { Personagem } from "./models/habilidades.js";
 
 export interface ResultadoPartida {
@@ -13,41 +14,38 @@ export interface Folga {
     personagem: Personagem;
 }
 
+export type OpcoesDeTorneio = OpcoesDeChaveamento;
+
 /**
- * Torneio eliminatório 1x1 até sobrar um campeão.
- * Em cada rodada os competidores se enfrentam em pares, na ordem da lista (1º x 2º, 3º x 4º...).
- * Com número ímpar, o último folga (passa direto) e abre a rodada seguinte, para não folgar de novo.
+ * Torneio eliminatório 1x1 por turnos, até sobrar um campeão.
+ * As chaves ficam em `Chaveamento` (quem enfrenta quem, folgas e rodadas); aqui só se liga uma `Batalha`
+ * a cada confronto. Passe `{ sortear: true }` para embaralhar os participantes em vez de usar a ordem da lista.
+ *
  * Antes de cada partida a vida volta ao máximo. A energia não volta, porque Jogador não tem como recuperá-la.
  *
  * Na interface: jogue `partidaAtual` como um duelo normal (Batalha) e, quando ela terminar, chame `avancar()`.
  */
 export class Torneio {
 
-    private competidores: Personagem[];
-    private vencedoresDaRodada: Personagem[] = [];
-    private indiceDoConfronto = 0;
-    private _rodada = 1;
-    private _partida: Batalha | null = null;
-    private _campeao: Personagem | null = null;
+    private readonly chave: Chaveamento<Personagem>;
     private readonly _partidas: ResultadoPartida[] = [];
-    private readonly _folgas: Folga[] = [];
+    private _partida: Batalha | null = null;
 
-    constructor(participantes: readonly Personagem[]) {
-        if (participantes.length < 2) {
-            throw new Error("O torneio precisa de pelo menos dois participantes.");
-        }
-        if (new Set(participantes).size !== participantes.length) {
-            throw new Error("O mesmo personagem não pode entrar duas vezes no torneio.");
-        }
+    constructor(participantes: readonly Personagem[], opcoes: OpcoesDeTorneio = {}) {
+        this.chave = new Chaveamento(participantes, opcoes);
         if (participantes.some((p) => !p.estaVivo())) {
             throw new Error("Todos os participantes precisam estar vivos para começar.");
         }
-        this.competidores = [...participantes];
-        this.iniciarRodada();
+        this._partida = this.criarPartida(this.chave.confrontoAtual!);
+    }
+
+    /** As chaves do torneio, para a interface desenhar o chaveamento. */
+    get chaveamento(): Chaveamento<Personagem> {
+        return this.chave;
     }
 
     get rodada(): number {
-        return this._rodada;
+        return this.chave.rodada;
     }
 
     /** O duelo que está acontecendo agora, ou null quando o torneio acabou. */
@@ -57,16 +55,16 @@ export class Torneio {
 
     /** Quem ainda está na disputa da rodada atual. */
     get competidoresDaRodada(): readonly Personagem[] {
-        return this.competidores;
+        return this.chave.competidoresDaRodada;
     }
 
     get terminou(): boolean {
-        return this._campeao !== null;
+        return this.chave.terminou;
     }
 
     /** O vencedor do torneio, ou null enquanto ele não acabou. */
     get campeao(): Personagem | null {
-        return this._campeao;
+        return this.chave.campeao;
     }
 
     /** Resultado de todas as partidas já jogadas, na ordem. */
@@ -75,7 +73,7 @@ export class Torneio {
     }
 
     get folgas(): readonly Folga[] {
-        return this._folgas;
+        return this.chave.folgas.map((f) => ({ rodada: f.rodada, personagem: f.competidor }));
     }
 
     /** Registra o vencedor da partida atual (que precisa ter terminado) e prepara a próxima. */
@@ -88,22 +86,17 @@ export class Torneio {
             throw new Error("A partida atual ainda não terminou.");
         }
 
-        const [a, b] = this.confrontoAtual();
+        const confronto = this.chave.confrontoAtual!;
         const vencedor = partida.vencedor!;
         this._partidas.push({
-            rodada: this._rodada,
+            rodada: confronto.rodada,
             vencedor,
-            perdedor: vencedor === a ? b : a,
+            perdedor: vencedor === confronto.a ? confronto.b : confronto.a,
             turnos: partida.registro.length,
         });
-        this.vencedoresDaRodada.push(vencedor);
-        this.indiceDoConfronto++;
 
-        if (this.indiceDoConfronto * 2 + 1 < this.competidores.length) {
-            this.prepararPartida();
-        } else {
-            this.encerrarRodada();
-        }
+        const proximo = this.chave.registrar(vencedor);
+        this._partida = proximo === null ? null : this.criarPartida(proximo);
         return this._partida;
     }
 
@@ -113,55 +106,21 @@ export class Torneio {
             const partida = this._partida;
             while (!partida.terminou) {
                 if (partida.registro.length >= limiteDeTurnosPorPartida) {
-                    const [a, b] = this.confrontoAtual();
-                    throw new Error(`A partida entre ${a.nome} e ${b.nome} passou de ${limiteDeTurnosPorPartida} turnos.`);
+                    const confronto = this.chave.confrontoAtual!;
+                    throw new Error(`A partida entre ${confronto.a.nome} e ${confronto.b.nome} passou de ${limiteDeTurnosPorPartida} turnos.`);
                 }
                 partida.jogarAutomatico();
             }
             this.avancar();
         }
-        return this._campeao!;
+        return this.chave.campeao!;
     }
 
-    private iniciarRodada(): void {
-        this.vencedoresDaRodada = [];
-        this.indiceDoConfronto = 0;
-        const folga = this.folgaDaRodada();
-        if (folga !== null) {
-            this._folgas.push({ rodada: this._rodada, personagem: folga });
-        }
-        this.prepararPartida();
-    }
-
-    private prepararPartida(): void {
-        const [a, b] = this.confrontoAtual();
-        a.recuperarVida(a.vidaMaxima);
-        b.recuperarVida(b.vidaMaxima);
-        this._partida = new Batalha(a, b);
-    }
-
-    private encerrarRodada(): void {
-        const folga = this.folgaDaRodada();
-        const proximos = folga === null ? this.vencedoresDaRodada : [folga, ...this.vencedoresDaRodada];
-
-        if (proximos.length === 1) {
-            this._campeao = proximos[0]!;
-            this._partida = null;
-            return;
-        }
-
-        this.competidores = proximos;
-        this._rodada++;
-        this.iniciarRodada();
-    }
-
-    private folgaDaRodada(): Personagem | null {
-        return this.competidores.length % 2 === 1 ? this.competidores.at(-1)! : null;
-    }
-
-    private confrontoAtual(): [Personagem, Personagem] {
-        const i = this.indiceDoConfronto * 2;
-        return [this.competidores[i]!, this.competidores[i + 1]!];
+    /** A vida volta ao máximo antes de cada partida, para ninguém entrar na luta já machucado. */
+    private criarPartida(confronto: Confronto<Personagem>): Batalha {
+        confronto.a.recuperarVida(confronto.a.vidaMaxima);
+        confronto.b.recuperarVida(confronto.b.vidaMaxima);
+        return new Batalha(confronto.a, confronto.b);
     }
 
 }

@@ -1,8 +1,8 @@
 import { limparErro } from "./mensagens.js";
 
-export type Tela = "inicio" | "menu" | "equipe" | "modos" | "arena" | "regras";
+export type Tela = "inicio" | "menu" | "equipe" | "modos" | "torneio" | "arena" | "regras";
 
-const TELAS: readonly string[] = ["inicio", "menu", "equipe", "modos", "arena", "regras"];
+const TELAS: readonly string[] = ["inicio", "menu", "equipe", "modos", "torneio", "arena", "regras"];
 
 function ehTela(valor: string | undefined): valor is Tela {
     return valor !== undefined && TELAS.includes(valor);

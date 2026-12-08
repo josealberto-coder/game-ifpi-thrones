@@ -5,6 +5,7 @@ import { iniciarEquipe } from "./ui/equipe.js";
 import { iniciarLuta } from "./ui/luta.js";
 import { iniciarModos } from "./ui/modos.js";
 import { irPara, ligarNavegacao } from "./ui/navegacao.js";
+import { iniciarTorneio } from "./ui/torneio.js";
 
 const elenco = new Elenco();
 const estado = new EstadoUI();
@@ -25,6 +26,7 @@ for (const [id, nome, classe] of iniciais) {
 ligarNavegacao();
 iniciarEquipe(elenco, estado);
 iniciarModos(elenco, estado);
+iniciarTorneio(estado);
 iniciarArena(estado);
 iniciarLuta(estado);
 irPara("inicio");

@@ -30,6 +30,8 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     const fim = obter("arena-fim");
     const textoFim = obter("fim-texto");
     const avancar = obter("btn-avancar");
+    const voltarAoTorneio = obter("btn-arena-torneio");
+    const novaBatalha = obter("btn-arena-nova");
     const ataque = obter<HTMLButtonElement>("btn-ataque");
     const habilidade = obter<HTMLButtonElement>("btn-habilidade");
     const automatico = obter<HTMLButtonElement>("btn-auto");
@@ -37,7 +39,8 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
         return;
     }
 
-    vazio.hidden = sessao !== null;
+    // O aviso de arena vazia só vale quando não há batalha por turnos nem luta em tempo real.
+    vazio.hidden = sessao !== null || estado.luta !== null;
     campo.hidden = sessao === null;
     if (sessao === null) {
         pararArcade?.();
@@ -111,6 +114,14 @@ export function desenharArena(sessao: SessaoBatalha | null, estado: EstadoUI): v
     fim.hidden = fase === "jogando";
     textoFim.textContent = sessao.mensagemFinal();
     avancar.hidden = fase !== "etapa-encerrada";
+    // Numa partida de torneio, a saída é a chave; nos outros modos, a escolha de uma nova batalha.
+    const noTorneio = sessao.contexto !== undefined;
+    if (voltarAoTorneio !== null) {
+        voltarAoTorneio.hidden = !noTorneio;
+    }
+    if (novaBatalha !== null) {
+        novaBatalha.hidden = noTorneio;
+    }
 }
 
 /** Liga os botões da arena às ações da sessão (Batalha, BatalhaEmEquipe ou Torneio). */
@@ -145,6 +156,11 @@ export function iniciarArena(estado: EstadoUI): void {
                         ? "O torneio chegou ao fim! Que vença o melhor!"
                         : `Atenção! ${linha} O próximo a entrar na arena é ${proximo.nome}!`;
                 }
+            }
+
+            // A partida de torneio avisa a chave quem ganhou assim que termina.
+            if (sessao.fase() === "encerrado") {
+                sessao.aoEncerrar?.();
             }
         } catch (erro) {
             mostrarErro(erro);

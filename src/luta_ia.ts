@@ -286,3 +286,39 @@ export class ControladorCPU {
     }
 
 }
+
+export interface ResultadoDeSimulacao {
+    readonly vencedor: Indice;
+    /** Quantos quadros a luta levou. */
+    readonly quadros: number;
+    /** A luta foi interrompida pelo limite de quadros e o vencedor saiu por decisão. */
+    readonly porLimite: boolean;
+}
+
+/**
+ * Joga uma luta inteira sem interface, com o computador dos dois lados, e devolve quem ganhou.
+ * Serve para resolver na hora os confrontos do torneio que o jogador não quer assistir.
+ * Se o limite de quadros estourar, vence quem tem mais rodadas e, no empate, mais vida.
+ */
+export function simularLuta(luta: Luta, dificuldade: Dificuldade = "normal", limiteDeQuadros = 60 * 60 * 10): ResultadoDeSimulacao {
+    const cpus: readonly [ControladorCPU, ControladorCPU] = [new ControladorCPU(0, dificuldade), new ControladorCPU(1, dificuldade)];
+    let quadros = 0;
+    while (!luta.terminou && quadros < limiteDeQuadros) {
+        luta.passo([cpus[0].decidir(luta), cpus[1].decidir(luta)]);
+        quadros++;
+    }
+
+    const vencedor = luta.indiceDoVencedor;
+    if (vencedor !== null) {
+        return { vencedor, quadros, porLimite: false };
+    }
+    return { vencedor: porDecisao(luta), quadros, porLimite: true };
+}
+
+function porDecisao(luta: Luta): Indice {
+    const [a, b] = luta.lutadores;
+    if (a.vitorias !== b.vitorias) {
+        return a.vitorias > b.vitorias ? 0 : 1;
+    }
+    return b.vidaRelativa > a.vidaRelativa ? 1 : 0;
+}
