@@ -1,9 +1,9 @@
-import { type Elenco, type Personagem } from "../index.js";
+import { DIFICULDADES, type Dificuldade, type Elenco, type Personagem } from "../index.js";
 import { el, retratoDe } from "./dom.js";
 import type { EstadoUI, ModoId } from "./estado.js";
 import { mostrarErro } from "./mensagens.js";
 import { aoAbrirTela, irPara } from "./navegacao.js";
-import { SessaoDuelo, SessaoEquipes, SessaoTorneio, type SessaoBatalha } from "./sessoes.js";
+import { SessaoDuelo, SessaoEquipes, SessaoLuta, SessaoTorneio, type QuemJoga, type SessaoBatalha } from "./sessoes.js";
 import { desenharArena } from "./arena.js";
 
 interface InfoModo {
@@ -33,11 +33,26 @@ const MODOS: readonly InfoModo[] = [
     {
         id: "duelo",
         nome: "Duelo",
-        descricao: "Dois combatentes entram em uma luta arcade em tempo real, com movimentação, saltos, golpes e habilidades especiais.",
-        dica: "Escolha um Lutador 1 e um Lutador 2. O jogador controla o Lutador 1; o rival é controlado pela arena.",
+        descricao: "Dois combatentes lutam turno a turno. O mais rápido começa.",
+        dica: "Escolha exatamente um Lutador 1 e um Lutador 2.",
+        opcoes: [["", "Fora"], ["A", "Lutador 1"], ["B", "Lutador 2"]],
+    },
+    {
+        id: "mortal",
+        nome: "Duelo Mortal",
+        descricao: "Luta em tempo real, estilo Mortal Kombat: melhor de 3 rodadas, pulo, bloqueio, habilidades com energia e finalização.",
+        dica: "Escolha exatamente um Lutador 1 (à esquerda) e um Lutador 2 (à direita). Cada classe luta do seu jeito.",
         opcoes: [["", "Fora"], ["A", "Lutador 1"], ["B", "Lutador 2"]],
     },
 ];
+
+const QUEM_JOGA: readonly (readonly [QuemJoga, string])[] = [
+    ["p1-cpu", "Você contra o computador"],
+    ["p1-p2", "Jogador 1 contra Jogador 2"],
+    ["cpu-cpu", "Computador contra computador"],
+];
+
+const NOMES_DIFICULDADE: Readonly<Record<Dificuldade, string>> = { facil: "Fácil", normal: "Normal", dificil: "Difícil" };
 
 function infoDe(id: ModoId): InfoModo {
     return MODOS.find((m) => m.id === id) ?? MODOS[0]!;
@@ -59,8 +74,22 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
     const listaLutadores = document.getElementById("lista-lutadores");
     const dica = document.getElementById("dica-modo");
     const iniciar = document.getElementById("btn-iniciar-batalha");
+    const opcoesLuta = document.getElementById("opcoes-luta");
+    const campoQuem = document.getElementById("campo-quem");
+    const campoDificuldade = document.getElementById("campo-dificuldade");
     if (listaModos === null || listaLutadores === null || dica === null || iniciar === null) {
         return;
+    }
+    if (campoQuem instanceof HTMLSelectElement && campoDificuldade instanceof HTMLSelectElement) {
+        campoQuem.replaceChildren(...QUEM_JOGA.map(([valor, rotulo]) => new Option(rotulo, valor)));
+        campoDificuldade.replaceChildren(...DIFICULDADES.map((d) => new Option(NOMES_DIFICULDADE[d], d)));
+        campoDificuldade.value = estado.dificuldade;
+        campoQuem.addEventListener("change", () => {
+            estado.quemJoga = QUEM_JOGA.find(([valor]) => valor === campoQuem.value)?.[0] ?? "p1-cpu";
+        });
+        campoDificuldade.addEventListener("change", () => {
+            estado.dificuldade = DIFICULDADES.find((d) => d === campoDificuldade.value) ?? "normal";
+        });
     }
 
     const membros = (): { id: string; personagem: Personagem }[] =>
@@ -92,6 +121,9 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
     const desenharLutadores = (): void => {
         const info = infoDe(estado.modo);
         dica.textContent = info.dica;
+        if (opcoesLuta !== null) {
+            opcoesLuta.hidden = estado.modo !== "mortal";
+        }
         const itens = membros();
         if (itens.length === 0) {
             listaLutadores.replaceChildren(el("p", "sub", "Nenhum combatente na equipe. Escolha quem luta na tela Equipe."));
@@ -112,6 +144,18 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
             linha.append(retrato, nome, escolha);
             return linha;
         }));
+    };
+
+    /** O Duelo Mortal troca de personagem a cada rodada, então recebe quem cria as cópias novas. */
+    const montarLuta = (): SessaoLuta => {
+        const lados = membros().filter((m) => estado.lado(m.id) === "A" || estado.lado(m.id) === "B");
+        const a = lados.filter((m) => estado.lado(m.id) === "A");
+        const b = lados.filter((m) => estado.lado(m.id) === "B");
+        const [ida, idb] = [a[0]?.id, b[0]?.id];
+        if (a.length !== 1 || b.length !== 1 || ida === undefined || idb === undefined) {
+            throw new Error("No Duelo Mortal, escolha exatamente um Lutador 1 e um Lutador 2.");
+        }
+        return new SessaoLuta(() => elenco.renovar(ida), () => elenco.renovar(idb), estado.quemJoga, estado.dificuldade);
     };
 
     const montarSessao = (): SessaoBatalha => {
@@ -155,15 +199,15 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
 
     iniciar.addEventListener("click", () => {
         try {
-            const sessao = montarSessao();
-            estado.sessao = sessao;
-            const primeiro = sessao.vezDe();
-            if (primeiro !== null) {
-                const equipe = sessao.titulo === "Equipes"
-                    ? (sessao.ladoA().includes(primeiro) ? "Equipe A" : "Equipe B")
-                    : sessao.titulo === "Torneio" ? "primeiro confronto" : "duelo";
-                estado.falaJuiz = `Atenção, competidores! ${sessao.subtitulo()} começa agora. ${equipe}: ${primeiro.nome} está preparado para agir!`;
+            if (estado.modo === "mortal") {
+                estado.luta = montarLuta();
+                estado.sessao = null;
+                irPara("arena");
+                return;
             }
+            const sessao = montarSessao();
+            estado.luta = null;
+            estado.sessao = sessao;
             desenharArena(sessao, estado);
             irPara("arena");
         } catch (erro) {

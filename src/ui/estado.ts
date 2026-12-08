@@ -1,7 +1,8 @@
 import type { Personagem } from "../index.js";
-import type { SessaoBatalha } from "./sessoes.js";
+import type { Dificuldade } from "../index.js";
+import type { QuemJoga, SessaoBatalha, SessaoLuta } from "./sessoes.js";
 
-export type ModoId = "torneio" | "equipes" | "duelo";
+export type ModoId = "torneio" | "equipes" | "duelo" | "mortal";
 
 /** Só o que a interface precisa lembrar entre as telas. Nenhuma regra de batalha fica aqui. */
 export class EstadoUI {
@@ -12,6 +13,9 @@ export class EstadoUI {
     private _sessao: SessaoBatalha | null = null;
     private _alvo: Personagem | null = null;
     private _log: string[] = [];
+    private _luta: SessaoLuta | null = null;
+    private _quemJoga: QuemJoga = "p1-cpu";
+    private _dificuldade: Dificuldade = "normal";
     private _falaJuiz = "Sejam bem-vindos à arena! Que comece o combate!";
 
     estaNaEquipe(id: string): boolean {
@@ -54,7 +58,6 @@ export class EstadoUI {
         this._sessao = valor;
         this._alvo = null;
         this._log = [];
-        this._falaJuiz = "Sejam bem-vindos à arena! Que comece o combate!";
     }
 
     get alvo(): Personagem | null {
@@ -69,12 +72,33 @@ export class EstadoUI {
         return this._log;
     }
 
-    get falaJuiz(): string {
-        return this._falaJuiz;
+    /** A luta em tempo real em andamento (Duelo Mortal). Não usa `sessao`, que é só dos modos por turnos. */
+    get luta(): SessaoLuta | null {
+        return this._luta;
     }
 
-    set falaJuiz(valor: string) {
-        this._falaJuiz = valor;
+    set luta(valor: SessaoLuta | null) {
+        this._luta = valor;
+    }
+
+    get quemJoga(): QuemJoga {
+        return this._quemJoga;
+    }
+
+    set quemJoga(valor: QuemJoga) {
+        this._quemJoga = valor;
+    }
+
+    get falaJuiz(): string { return this._falaJuiz; }
+
+    set falaJuiz(valor: string) { this._falaJuiz = valor; }
+
+    get dificuldade(): Dificuldade {
+        return this._dificuldade;
+    }
+
+    set dificuldade(valor: Dificuldade) {
+        this._dificuldade = valor;
     }
 
 }

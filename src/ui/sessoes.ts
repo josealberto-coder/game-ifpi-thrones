@@ -1,7 +1,10 @@
 import {
     Batalha,
     BatalhaEmEquipe,
+    ControladorCPU,
+    Luta,
     Torneio,
+    type Dificuldade,
     type Equipe,
     type Personagem,
     type ResultadoTurno,
@@ -45,7 +48,7 @@ export class SessaoDuelo implements SessaoBatalha {
     }
 
     subtitulo(): string {
-        return "Combate em tempo real";
+        return `Turno ${this._batalha.registro.length + 1}`;
     }
 
     ladoA(): readonly Personagem[] {
@@ -226,6 +229,40 @@ export class SessaoTorneio implements SessaoBatalha {
         const partida = this._torneio.partidaAtual;
         this._esquerda = partida === null ? [] : [partida.vezDe];
         this._direita = partida === null ? [] : [partida.oponente];
+    }
+
+}
+
+/** Quem controla cada lutador no Duelo Mortal. */
+export type QuemJoga = "p1-cpu" | "p1-p2" | "cpu-cpu";
+
+/**
+ * O Duelo Mortal é em tempo real, então não segue o contrato por turnos de SessaoBatalha.
+ * Esta classe só junta a Luta (mecânica) com o computador de cada lado, quando houver.
+ */
+export class SessaoLuta {
+
+    readonly titulo = "Duelo Mortal";
+    readonly luta: Luta;
+    /** O computador de cada lado, ou null quando é uma pessoa quem joga. */
+    readonly cpus: readonly [ControladorCPU | null, ControladorCPU | null];
+
+    constructor(
+        private readonly criarA: () => Personagem,
+        private readonly criarB: () => Personagem,
+        readonly quem: QuemJoga,
+        readonly dificuldade: Dificuldade,
+    ) {
+        this.luta = new Luta(criarA, criarB);
+        this.cpus = [
+            quem === "cpu-cpu" ? new ControladorCPU(0, dificuldade) : null,
+            quem === "p1-p2" ? null : new ControladorCPU(1, dificuldade),
+        ];
+    }
+
+    /** Uma luta nova com os mesmos lutadores (revanche). */
+    revanche(): SessaoLuta {
+        return new SessaoLuta(this.criarA, this.criarB, this.quem, this.dificuldade);
     }
 
 }
