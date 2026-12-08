@@ -77,6 +77,12 @@
 <h2>Lutadores</h2>
 <p class="sub" id="dica-modo"></p>
 <div id="lista-lutadores" class="col" style="gap:10px"></div>
+<div id="opcoes-luta" hidden>
+<label class="lbl" for="campo-quem">Quem joga</label>
+<select id="campo-quem"></select>
+<label class="lbl" for="campo-dificuldade">Dificuldade do computador</label>
+<select id="campo-dificuldade"></select>
+</div>
 <button id="btn-iniciar-batalha" class="btn pri" type="button" style="width:100%;margin-top:18px">Entrar na arena</button>
 </div>
 </div>
@@ -85,6 +91,42 @@
 <section class="tela" data-tela="arena" hidden>
 <div class="main" style="flex-direction:column">
 <div id="arena-vazio" class="box">Nenhuma batalha em andamento. Escolha o modo e os lutadores na tela <button class="link" data-ir="modos">Modos</button>.</div>
+<div id="luta-campo" class="luta" hidden>
+<div class="luta-hud" id="luta-hud" aria-label="Vida, energia e tempo"></div>
+<div class="luta-palco">
+<canvas id="luta-canvas" width="1440" height="810" role="img" aria-label="Arena do Duelo Mortal, no Salão do Trono"></canvas>
+<div id="luta-anuncio" class="luta-anuncio" aria-live="assertive"></div>
+<div id="luta-combo" class="luta-combo" aria-hidden="true"></div>
+<div id="luta-finalizar" class="luta-finalizar" hidden></div>
+<div id="luta-vs" class="luta-vs" hidden></div>
+<div id="luta-pausa" class="luta-pausa" hidden><b>PAUSADO</b><span>Esc ou P para continuar</span></div>
+</div>
+<div class="row luta-barra">
+<button class="btn" id="btn-luta-pausa" type="button">Pausar</button>
+<button class="btn" id="btn-luta-som" type="button" aria-pressed="true">Som: ligado</button>
+<button class="btn" data-ir="modos" type="button">Sair da luta</button>
+</div>
+<div id="luta-toque" class="luta-toque" aria-label="Controles de toque">
+<div class="dpad">
+<button type="button" data-comando="cima" aria-label="Pular">▲</button>
+<button type="button" data-comando="esquerda" aria-label="Esquerda">◀</button>
+<button type="button" data-comando="baixo" aria-label="Agachar">▼</button>
+<button type="button" data-comando="direita" aria-label="Direita">▶</button>
+</div>
+<div class="botoes-toque">
+<button type="button" data-comando="ataque">ATQ</button>
+<button type="button" data-comando="forte">FORTE</button>
+<button type="button" data-comando="habilidade">HAB</button>
+<button type="button" data-comando="bloqueio">BLOQ</button>
+</div>
+</div>
+<div class="grade luta-ajuda" id="luta-ajuda"></div>
+<div id="luta-fim" class="box resultado" hidden>
+<h2 id="luta-fim-texto"></h2>
+<p class="sub" id="luta-fim-detalhe"></p>
+<div class="row"><button class="btn pri" id="btn-luta-revanche" type="button">Revanche</button><button class="btn" data-ir="modos" type="button">Nova batalha</button></div>
+</div>
+</div>
 <div id="arena-campo" hidden>
 <div class="hd arena-cab"><b id="arena-titulo"></b><span id="arena-vez" aria-live="polite"></span></div>
 <div class="juiz" aria-live="polite" aria-atomic="true">
@@ -92,7 +134,7 @@
 <div class="juiz-conteudo">
 <div class="juiz-nome">Professor Ely <span>· Juiz Supremo</span></div>
 <div class="juiz-balao"><p id="juiz-fala">Sejam bem-vindos à arena! Que comece o combate!</p></div>
-</div>
+</div>npm runnbui
 </div>
 <div id="duelo-palco" class="duelo-palco" aria-label="Arena de combate" hidden></div>
 <div class="arena-grade">

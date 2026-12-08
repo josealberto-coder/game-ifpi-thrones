@@ -17,3 +17,10 @@ export { BatalhaEmEquipe, duelarEmEquipe, type Equipe, type RelatorioEquipes } f
 export { Torneio, type Folga, type ResultadoPartida } from "./torneio.js";
 export { Elenco, CLASSES, type ClasseDePersonagem } from "./models/Elenco.js";
 export { JogadorDuplicadoError, JogadorNaoEncontradoError } from "./erros.js";
+export {
+    Luta, LutadorEmCampo, ARENA, SEQUENCIA_DE_FINALIZACAO, entradaVazia,
+    type EntradaLuta, type EstadoDoLutador, type EventoLuta, type FaseDaLuta, type Indice,
+    type OpcoesDeLuta, type Projetil, type ComboAtual, type Desfecho, type Fatalidade,
+} from "./luta.js";
+export { PERFIS, perfilDe, nomeDoGolpe, type Golpe, type IdGolpe, type PerfilDeLuta, type TipoProjetil, type ZonaDoGolpe } from "./luta_golpes.js";
+export { ControladorCPU, DIFICULDADES, type Dificuldade } from "./luta_ia.js";

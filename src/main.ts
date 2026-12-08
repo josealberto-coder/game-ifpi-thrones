@@ -2,6 +2,7 @@ import { Elenco } from "./index.js";
 import { iniciarArena } from "./ui/arena.js";
 import { EstadoUI } from "./ui/estado.js";
 import { iniciarEquipe } from "./ui/equipe.js";
+import { iniciarLuta } from "./ui/luta.js";
 import { iniciarModos } from "./ui/modos.js";
 import { irPara, ligarNavegacao } from "./ui/navegacao.js";
 
@@ -25,4 +26,5 @@ ligarNavegacao();
 iniciarEquipe(elenco, estado);
 iniciarModos(elenco, estado);
 iniciarArena(estado);
+iniciarLuta(estado);
 irPara("inicio");
