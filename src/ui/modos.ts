@@ -3,7 +3,8 @@ import { el, retratoDe } from "./dom.js";
 import type { EstadoUI, ModoId } from "./estado.js";
 import { mostrarErro } from "./mensagens.js";
 import { aoAbrirTela, irPara } from "./navegacao.js";
-import { SessaoDuelo, SessaoEquipes, SessaoLuta, SessaoTorneio, type QuemJoga, type SessaoBatalha } from "./sessoes.js";
+import { SessaoDuelo, SessaoEquipes, SessaoLuta, type QuemJoga, type SessaoBatalha } from "./sessoes.js";
+import { Campeonato, MOTORES } from "./campeonato.js";
 import { desenharArena } from "./arena.js";
 
 interface InfoModo {
@@ -19,8 +20,8 @@ const MODOS: readonly InfoModo[] = [
     {
         id: "torneio",
         nome: "Torneio",
-        descricao: "Chaves eliminatórias 1x1 até sobrar um campeão. Com número ímpar, o último folga.",
-        dica: "Marque quem participa. Os duelos seguem a ordem da lista (1º x 2º, 3º x 4º...).",
+        descricao: "Chaves eliminatórias 1x1 até sobrar um campeão. Cada partida é uma luta em tempo real, como no Duelo Mortal.",
+        dica: "Marque quem participa, escolha quem joga as partidas e abra o chaveamento.",
         opcoes: [["", "Fora"], ["T", "Participa"]],
     },
     {
@@ -75,8 +76,16 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
     const dica = document.getElementById("dica-modo");
     const iniciar = document.getElementById("btn-iniciar-batalha");
     const opcoesLuta = document.getElementById("opcoes-luta");
+    const blocoQuem = document.getElementById("bloco-quem");
     const campoQuem = document.getElementById("campo-quem");
     const campoDificuldade = document.getElementById("campo-dificuldade");
+    const opcoesTorneio = document.getElementById("opcoes-torneio");
+    const opcoesTorneioFim = document.getElementById("opcoes-torneio-fim");
+    const campoMotor = document.getElementById("campo-motor");
+    const campoSorteio = document.getElementById("campo-sorteio");
+    const blocoSeu = document.getElementById("bloco-seu-combatente");
+    const campoSeu = document.getElementById("campo-seu-combatente");
+    const dicaTorneio = document.getElementById("dica-torneio");
     if (listaModos === null || listaLutadores === null || dica === null || iniciar === null) {
         return;
     }
@@ -86,9 +95,29 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         campoDificuldade.value = estado.dificuldade;
         campoQuem.addEventListener("change", () => {
             estado.quemJoga = QUEM_JOGA.find(([valor]) => valor === campoQuem.value)?.[0] ?? "p1-cpu";
+            desenharLutadores();
         });
         campoDificuldade.addEventListener("change", () => {
             estado.dificuldade = DIFICULDADES.find((d) => d === campoDificuldade.value) ?? "normal";
+        });
+    }
+    if (campoMotor instanceof HTMLSelectElement) {
+        campoMotor.replaceChildren(...MOTORES.map(([valor, rotulo]) => new Option(rotulo, valor)));
+        campoMotor.value = estado.motorDoTorneio;
+        campoMotor.addEventListener("change", () => {
+            estado.motorDoTorneio = MOTORES.find(([valor]) => valor === campoMotor.value)?.[0] ?? "turnos";
+            desenharLutadores();
+        });
+    }
+    if (campoSorteio instanceof HTMLSelectElement) {
+        campoSorteio.value = estado.sortearChave ? "sorteio" : "ordem";
+        campoSorteio.addEventListener("change", () => {
+            estado.sortearChave = campoSorteio.value === "sorteio";
+        });
+    }
+    if (campoSeu instanceof HTMLSelectElement) {
+        campoSeu.addEventListener("change", () => {
+            estado.seuCombatente = campoSeu.value === "" ? null : campoSeu.value;
         });
     }
 
@@ -118,12 +147,56 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         }));
     };
 
+    /** Mostra as opções do torneio e preenche a lista "seu combatente" com quem está na chave. */
+    const desenharOpcoesTorneio = (): void => {
+        const torneio = estado.modo === "torneio";
+        const arcade = estado.motorDoTorneio === "arcade";
+        if (opcoesTorneio !== null) {
+            opcoesTorneio.hidden = !torneio;
+        }
+        if (opcoesTorneioFim !== null) {
+            opcoesTorneioFim.hidden = !torneio;
+        }
+        if (blocoSeu !== null) {
+            blocoSeu.hidden = !arcade || estado.quemJoga !== "p1-cpu";
+        }
+        if (dicaTorneio !== null) {
+            dicaTorneio.textContent = !arcade
+                ? "Por turnos, você escolhe as ações dos dois lados de cada partida."
+                : estado.quemJoga === "p1-p2"
+                    ? "Duas pessoas revezam os controles em todas as partidas da chave."
+                    : estado.quemJoga === "cpu-cpu"
+                        ? "O computador disputa a chave inteira: você assiste ou simula."
+                        : "Você controla o seu combatente com o teclado; as outras partidas dá para assistir ou simular.";
+        }
+        if (campoSeu instanceof HTMLSelectElement) {
+            const participantes = membros().filter(({ id }) => estado.lado(id) === "T");
+            if (estado.seuCombatente !== null && !participantes.some(({ id }) => id === estado.seuCombatente)) {
+                estado.seuCombatente = null;
+            }
+            if (estado.seuCombatente === null && participantes.length > 0) {
+                estado.seuCombatente = participantes[0]!.id;
+            }
+            campoSeu.replaceChildren(
+                new Option("Assistir a tudo", ""),
+                ...participantes.map(({ id, personagem }) => new Option(`${personagem.nome} · ${personagem.classe}`, id)),
+            );
+            campoSeu.value = estado.seuCombatente ?? "";
+        }
+    };
+
     const desenharLutadores = (): void => {
         const info = infoDe(estado.modo);
         dica.textContent = info.dica;
+        const torneioArcade = estado.modo === "torneio" && estado.motorDoTorneio === "arcade";
         if (opcoesLuta !== null) {
-            opcoesLuta.hidden = estado.modo !== "mortal";
+            opcoesLuta.hidden = estado.modo !== "mortal" && !torneioArcade;
         }
+        if (blocoQuem !== null) {
+            blocoQuem.hidden = estado.modo !== "mortal" && !torneioArcade;
+        }
+        iniciar.textContent = estado.modo === "torneio" ? "Abrir o chaveamento" : "Entrar na arena";
+        desenharOpcoesTorneio();
         const itens = membros();
         if (itens.length === 0) {
             listaLutadores.replaceChildren(el("p", "sub", "Nenhum combatente na equipe. Escolha quem luta na tela Equipe."));
@@ -163,9 +236,6 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         // Começa cada batalha com cópias novas: Jogador não recupera energia sozinho.
         const novo = (lado: string): Personagem[] => lados.filter((m) => m.lado === lado).map((m) => elenco.renovar(m.id));
 
-        if (estado.modo === "torneio") {
-            return new SessaoTorneio(novo("T"));
-        }
         const ladoA = novo("A");
         const ladoB = novo("B");
         if (estado.modo === "duelo") {
@@ -194,11 +264,31 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         const campo = evento.target;
         if (campo instanceof HTMLSelectElement && campo.dataset["id"] !== undefined) {
             estado.definirLado(campo.dataset["id"], campo.value);
+            desenharOpcoesTorneio();
         }
     });
 
+    /** Monta o torneio com quem está marcado como participante e abre o chaveamento. */
+    const montarTorneio = (): void => {
+        const participantes = membros().filter(({ id }) => estado.lado(id) === "T").map(({ id }) => id);
+        estado.campeonato = new Campeonato(elenco, participantes, {
+            motor: estado.motorDoTorneio,
+            sortear: estado.sortearChave,
+            seuCombatente: estado.motorDoTorneio === "arcade" ? estado.seuCombatente : null,
+            quem: estado.quemJoga,
+            dificuldade: estado.dificuldade,
+        });
+        estado.sessao = null;
+        estado.luta = null;
+        irPara("torneio");
+    };
+
     iniciar.addEventListener("click", () => {
         try {
+            if (estado.modo === "torneio") {
+                montarTorneio();
+                return;
+            }
             if (estado.modo === "mortal") {
                 estado.luta = montarLuta();
                 estado.sessao = null;

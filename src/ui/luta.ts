@@ -49,6 +49,9 @@ export function iniciarLuta(estado: EstadoUI): void {
     const botaoPausa = document.getElementById("btn-luta-pausa");
     const botaoSom = document.getElementById("btn-luta-som");
     const botaoRevanche = document.getElementById("btn-luta-revanche");
+    const botaoNova = document.getElementById("btn-luta-nova");
+    const botaoTorneio = document.getElementById("btn-luta-torneio");
+    const botaoSair = document.getElementById("btn-luta-sair");
     if (campo === null || tela === null || hud === null || anuncio === null || combo === null || finalizar === null || apresentacao === null
         || pausaTela === null || ajuda === null || fim === null || fimTexto === null || fimDetalhe === null
         || botaoPausa === null || botaoSom === null || botaoRevanche === null) {
@@ -283,11 +286,28 @@ export function iniciarLuta(estado: EstadoUI): void {
         }
         const v = luta.lutadores[vencedor];
         const d = luta.lutadores[vencedor === 0 ? 1 : 0];
-        fimTexto!.textContent = `${v.personagem.nome} (${v.personagem.classe}) venceu o Duelo Mortal!`;
         const finalizacoes = luta.historico.filter((r) => r.finalizacao).length;
-        fimDetalhe!.textContent = `Rodadas: ${v.vitorias} a ${d.vitorias}.${finalizacoes > 0 ? ` Finalizações: ${finalizacoes}.` : ""}`;
+        const placar = `Rodadas ${v.vitorias} a ${d.vitorias}`;
+        const noTorneio = s.contexto !== null;
+
+        fimTexto!.textContent = noTorneio
+            ? `${v.personagem.nome} (${v.personagem.classe}) venceu a partida do torneio!`
+            : `${v.personagem.nome} (${v.personagem.classe}) venceu o Duelo Mortal!`;
+        fimDetalhe!.textContent = `${placar}.${finalizacoes > 0 ? ` Finalizações: ${finalizacoes}.` : ""}`;
         fim!.hidden = false;
-        botaoRevanche!.focus();
+
+        // Numa partida de torneio não há revanche: o resultado vai direto para a chave.
+        botaoRevanche!.hidden = noTorneio;
+        if (botaoNova !== null) {
+            botaoNova.hidden = noTorneio;
+        }
+        if (botaoTorneio !== null) {
+            botaoTorneio.hidden = !noTorneio;
+        }
+        if (s.contexto !== null) {
+            s.contexto.registrar(vencedor, finalizacoes > 0 ? `${placar} · finalização` : placar);
+        }
+        (noTorneio ? botaoTorneio ?? botaoRevanche! : botaoRevanche!).focus();
     }
 
     // ---------------------------------------------------------------------------------------
@@ -360,6 +380,14 @@ export function iniciarLuta(estado: EstadoUI): void {
         construirHud(s);
         construirAjuda(s);
         fim!.hidden = true;
+        // Numa partida de torneio, sair da luta leva de volta à chave.
+        if (botaoSair !== null) {
+            botaoSair.dataset["ir"] = s.contexto === null ? "modos" : "torneio";
+            botaoSair.textContent = s.contexto === null ? "Sair da luta" : "Voltar ao torneio";
+        }
+        if (botaoTorneio !== null) {
+            botaoTorneio.hidden = true;
+        }
         finalizar!.hidden = true;
         combo!.classList.remove("on");
         anuncio!.className = "luta-anuncio";
@@ -434,7 +462,7 @@ export function iniciarLuta(estado: EstadoUI): void {
         }
         iniciarLaco();
     });
-    const outras: readonly Tela[] = ["inicio", "menu", "equipe", "modos", "regras"];
+    const outras: readonly Tela[] = ["inicio", "menu", "equipe", "modos", "torneio", "regras"];
     for (const t of outras) {
         aoAbrirTela(t, () => {
             campo.hidden = true;

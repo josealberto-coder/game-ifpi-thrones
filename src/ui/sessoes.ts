@@ -3,15 +3,26 @@ import {
     BatalhaEmEquipe,
     ControladorCPU,
     Luta,
-    Torneio,
     type Dificuldade,
     type Equipe,
+    type Indice,
     type Personagem,
     type ResultadoTurno,
     type TipoAcao,
 } from "../index.js";
 
 export type FaseSessao = "jogando" | "etapa-encerrada" | "encerrado";
+
+/**
+ * Liga uma partida à chave de um torneio.
+ * `registrar` recebe o lado que venceu na ordem da própria sessão (0 é o primeiro lutador)
+ * e pode ser chamado mais de uma vez: quem implementa ignora as chamadas repetidas.
+ */
+export interface ContextoDePartida {
+    /** Etapa mostrada na arena, por exemplo "Semifinal · Partida 1". */
+    readonly rotulo: string;
+    registrar(vencedor: Indice, detalhe: string): void;
+}
 
 /**
  * O que a tela da arena precisa saber, igual para duelo, equipes e torneio.
@@ -32,6 +43,10 @@ export interface SessaoBatalha {
     mensagemFinal(): string;
     /** Só faz algo no torneio: passa para a próxima partida. */
     avancar(): string | null;
+    /** A partida pertence a um torneio? Então a arena volta para a chave no fim. */
+    readonly contexto?: ContextoDePartida;
+    /** Chamado pela arena quando a partida termina, para o torneio registrar o resultado. */
+    aoEncerrar?(): void;
 }
 
 export class SessaoDuelo implements SessaoBatalha {
@@ -149,86 +164,72 @@ export class SessaoEquipes implements SessaoBatalha {
 
 }
 
-export class SessaoTorneio implements SessaoBatalha {
+/**
+ * Uma partida do torneio por turnos. É um duelo comum ligado à chave:
+ * quando termina, `aoEncerrar` avisa o torneio quem ganhou.
+ */
+export class SessaoPartidaDeTorneio implements SessaoBatalha {
 
     readonly titulo = "Torneio";
-    private readonly _torneio: Torneio;
-    private _esquerda: Personagem[] = [];
-    private _direita: Personagem[] = [];
+    private readonly _batalha: Batalha;
+    private readonly _a: Personagem;
+    private readonly _b: Personagem;
 
-    constructor(participantes: readonly Personagem[]) {
-        this._torneio = new Torneio(participantes);
-        this.capturarLados();
+    constructor(a: Personagem, b: Personagem, readonly contexto: ContextoDePartida) {
+        this._batalha = new Batalha(a, b);
+        this._a = a;
+        this._b = b;
     }
 
     subtitulo(): string {
-        const folga = this._torneio.folgas.find((f) => f.rodada === this._torneio.rodada);
-        const base = `Rodada ${this._torneio.rodada}`;
-        return folga === undefined ? base : `${base} · ${folga.personagem.nome} folga e passa direto`;
+        return this._batalha.terminou
+            ? this.contexto.rotulo
+            : `${this.contexto.rotulo} · Turno ${this._batalha.registro.length + 1}`;
     }
 
     ladoA(): readonly Personagem[] {
-        return this._esquerda;
+        return [this._a];
     }
 
     ladoB(): readonly Personagem[] {
-        return this._direita;
+        return [this._b];
     }
 
     vezDe(): Personagem | null {
-        const partida = this._torneio.partidaAtual;
-        return partida === null || partida.terminou ? null : partida.vezDe;
+        return this._batalha.terminou ? null : this._batalha.vezDe;
     }
 
     alvos(): readonly Personagem[] {
-        const partida = this._torneio.partidaAtual;
-        return partida === null || partida.terminou ? [] : [partida.oponente];
+        return this._batalha.terminou ? [] : [this._batalha.oponente];
     }
 
     jogar(tipo: TipoAcao): ResultadoTurno {
-        return this.partida().jogar(tipo);
+        return this._batalha.jogar(tipo);
     }
 
     automatico(): ResultadoTurno {
-        return this.partida().jogarAutomatico();
+        return this._batalha.jogarAutomatico();
     }
 
     fase(): FaseSessao {
-        if (this._torneio.terminou) {
-            return "encerrado";
-        }
-        const partida = this._torneio.partidaAtual;
-        return partida !== null && partida.terminou ? "etapa-encerrada" : "jogando";
+        return this._batalha.terminou ? "encerrado" : "jogando";
     }
 
     mensagemFinal(): string {
-        const campeao = this._torneio.campeao;
-        if (campeao !== null) {
-            return `${campeao.nome} (${campeao.classe}) é o campeão do torneio!`;
-        }
-        const vencedor = this._torneio.partidaAtual?.vencedor ?? null;
-        return vencedor === null ? "" : `${vencedor.nome} venceu a partida.`;
+        const vencedor = this._batalha.vencedor;
+        return vencedor === null ? "" : `${vencedor.nome} venceu a partida e segue no torneio!`;
     }
 
     avancar(): string | null {
-        this._torneio.avancar();
-        this.capturarLados();
-        return this._torneio.terminou ? null : `Rodada ${this._torneio.rodada}: nova partida.`;
+        return null;
     }
 
-    private partida(): Batalha {
-        const partida = this._torneio.partidaAtual;
-        if (partida === null) {
-            throw new Error("O torneio já terminou.");
+    aoEncerrar(): void {
+        const vencedor = this._batalha.vencedor;
+        if (vencedor !== null) {
+            const turnos = this._batalha.registro.length;
+            this.contexto.registrar(vencedor === this._a ? 0 : 1, `${turnos} ${turnos === 1 ? "turno" : "turnos"}`);
         }
-        return partida;
-    }
-
-    /** Guarda quem está de cada lado quando a partida começa, para os painéis não trocarem de lugar. */
-    private capturarLados(): void {
-        const partida = this._torneio.partidaAtual;
-        this._esquerda = partida === null ? [] : [partida.vezDe];
-        this._direita = partida === null ? [] : [partida.oponente];
     }
 
 }
@@ -252,6 +253,8 @@ export class SessaoLuta {
         private readonly criarB: () => Personagem,
         readonly quem: QuemJoga,
         readonly dificuldade: Dificuldade,
+        /** Preenchido quando a luta é uma partida de torneio; null numa luta solta. */
+        readonly contexto: ContextoDePartida | null = null,
     ) {
         this.luta = new Luta(criarA, criarB);
         this.cpus = [
@@ -260,7 +263,7 @@ export class SessaoLuta {
         ];
     }
 
-    /** Uma luta nova com os mesmos lutadores (revanche). */
+    /** Uma luta nova com os mesmos lutadores (revanche). Não vale no torneio: lá cada partida é única. */
     revanche(): SessaoLuta {
         return new SessaoLuta(this.criarA, this.criarB, this.quem, this.dificuldade);
     }

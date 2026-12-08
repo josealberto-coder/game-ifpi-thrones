@@ -502,3 +502,58 @@ html:has(#arena-campo.duelo-mode), body:has(#arena-campo.duelo-mode){overflow:hi
 .hud-vida{height:18px}
 .luta-palco{width:100%;min-width:0}
 }
+
+/* ===== Modo Torneio: chaveamento, cartaz do confronto, campeão e tabelas ===== */
+.torneio-acoes{margin-top:14px;align-items:center;gap:10px}
+.torneio-aviso{flex:1;min-width:160px;text-align:right}
+
+/* cartaz do próximo confronto */
+.torneio-cartaz{display:flex;align-items:stretch;gap:18px;padding:14px;border:3px solid #0E0C12;background:linear-gradient(180deg,#201d27,#141118);box-shadow:inset 0 0 40px #000}
+.cartaz-lado{display:flex;flex:1;min-width:0;gap:14px;align-items:center;padding:10px;border:3px solid #6B5524;background:#241f2a}
+.cartaz-lado.dir{flex-direction:row-reverse;text-align:right}
+.cartaz-lado.dir .col{align-items:flex-end}
+.cartaz-lado .col{min-width:0}
+.cartaz-nome{display:flex;align-items:center;gap:8px;font-family:Cinzel,Georgia,serif;font-size:17px;color:var(--ouro)}
+.cartaz-lado.dir .cartaz-nome{flex-direction:row-reverse}
+.cartaz-vs{display:flex;align-items:center;justify-content:center;flex:none;width:76px;font-family:Cinzel,Georgia,serif;font-size:30px;font-weight:800;color:#F1E6C8;text-shadow:3px 3px 0 #000,0 0 18px rgba(227,166,47,.6)}
+
+/* chaveamento: uma coluna por rodada */
+.chave{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px}
+.chave-rodada{display:flex;flex-direction:column;gap:12px;flex:0 0 clamp(220px,24vw,280px);padding:12px;border:3px solid #0E0C12;background:#241f2a;box-shadow:inset 2px 2px 0 #3d3747,inset -2px -2px 0 #171420}
+.chave-rodada.atual{border-color:var(--ouro);box-shadow:inset 2px 2px 0 #4a4253,0 0 0 2px rgba(227,166,47,.25)}
+.chave-cab{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:2px solid #6B5524;font-family:Cinzel,Georgia,serif;color:var(--ouro)}
+.chave-par{position:relative;display:flex;flex-direction:column;gap:4px;padding:8px;border:2px solid #0E0C12;background:#1c1922}
+.chave-par.agora{border-color:var(--ouro);background:#2b2331}
+.chave-slot{display:flex;align-items:center;gap:8px;padding:4px 6px;background:#15121a;border-left:4px solid #3A3640;min-height:40px}
+.chave-slot.venceu{border-left-color:var(--ouro);background:#2a2316}
+.chave-slot.perdeu{opacity:.5;filter:grayscale(1)}
+.chave-slot.vazio{color:#8d8475;font-style:italic;border-left-color:#2a2733}
+.chave-nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.chave-x{align-self:center;font-family:Cinzel,Georgia,serif;font-size:12px;color:#8d8475}
+.chave-marca{position:absolute;top:-10px;right:6px;font-family:Oswald,Arial,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:2px 6px;background:var(--ouro);color:#1B1820;border:2px solid #0E0C12}
+.chave-folga{display:flex;align-items:center;gap:8px;font-size:12px;color:#B9AE96}
+.chave .mini{flex:none}
+
+/* painel do campeão */
+.campeao-painel{display:flex;align-items:center;gap:20px}
+.campeao-faixa{font-family:Oswald,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--ouro)}
+.campeao-nome{margin:4px 0 0;font-size:28px;color:#F1E6C8;text-shadow:2px 2px 0 #000}
+.campeao-painel p{margin:10px 0 0;font-size:13px;color:#B9AE96}
+.campeao-painel .personagem-sprite{width:132px;height:160px}
+
+/* tabelas de histórico e estatísticas */
+.tabela{width:100%;border-collapse:collapse;font-size:13px}
+.tabela th{font-family:Oswald,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:11px;color:var(--ouro);text-align:left;padding:6px 8px;border-bottom:2px solid #6B5524}
+.tabela td{padding:7px 8px;border-bottom:1px solid #3A3640;vertical-align:middle}
+.tabela tr:last-child td{border-bottom:0}
+.tabela tr.saiu td{opacity:.6}
+
+@media(max-width:820px){
+.torneio-cartaz{flex-direction:column}
+.cartaz-vs{width:auto;padding:4px 0}
+.cartaz-lado.dir{flex-direction:row;text-align:left}
+.cartaz-lado.dir .col{align-items:flex-start}
+.cartaz-lado.dir .cartaz-nome{flex-direction:row}
+.torneio-aviso{text-align:left}
+.chave-rodada{flex:0 0 78vw}
+}
