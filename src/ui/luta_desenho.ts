@@ -47,6 +47,7 @@ export class DesenhoDaLuta {
 
     private readonly c: CanvasRenderingContext2D;
     private readonly cenario: HTMLCanvasElement;
+    private readonly reiEly: HTMLImageElement;
     private particulas: Particula[] = [];
     private textos: Texto[] = [];
     private tempo = 0;
@@ -66,6 +67,8 @@ export class DesenhoDaLuta {
         this.c = contexto;
         this.c.imageSmoothingEnabled = false;
         this.cenario = criarCenario();
+        this.reiEly = new Image();
+        this.reiEly.src = "assets/personagens/professor-ely-trono.png";
     }
 
     /** Limpa efeitos de uma luta anterior. */
@@ -157,6 +160,11 @@ export class DesenhoDaLuta {
             this.tremor = Math.max(0, this.tremor - 0.5);
         }
         c.drawImage(this.cenario, 0, 0);
+        // Professor Ely permanece sentado no trono ao fundo, preservando o visual original.
+        if (this.reiEly.complete && this.reiEly.naturalWidth > 0) {
+            c.imageSmoothingEnabled = false;
+            c.drawImage(this.reiEly, 216, 94, 48, 58);
+        }
         desenharTochas(c, this.tempo);
 
         const fatalidade = luta.fatalidade;
