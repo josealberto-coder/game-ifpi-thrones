@@ -1,9 +1,10 @@
+
 import { nomeDoGolpe, type EventoLuta, type Indice, type Luta, type LutadorEmCampo } from "../index.js";
 import { Controles } from "./controles.js";
 import { el, retratoDe } from "./dom.js";
 import type { EstadoUI } from "./estado.js";
 import { DesenhoDaLuta } from "./luta_desenho.js";
-import { aoAbrirTela, type Tela } from "./navegacao.js";
+import { aoAbrirTela, irPara, type Tela } from "./navegacao.js";
 import type { SessaoLuta } from "./sessoes.js";
 import { Som } from "./som.js";
 
@@ -50,6 +51,7 @@ export function iniciarLuta(estado: EstadoUI): void {
     const botaoSom = document.getElementById("btn-luta-som");
     const botaoRevanche = document.getElementById("btn-luta-revanche");
     const botaoNova = document.getElementById("btn-luta-nova");
+    const botaoInicio = document.getElementById("btn-luta-inicio");
     const botaoTorneio = document.getElementById("btn-luta-torneio");
     const botaoSair = document.getElementById("btn-luta-sair");
     if (campo === null || tela === null || hud === null || anuncio === null || combo === null || finalizar === null || apresentacao === null
@@ -301,6 +303,9 @@ export function iniciarLuta(estado: EstadoUI): void {
         if (botaoNova !== null) {
             botaoNova.hidden = noTorneio;
         }
+        if (botaoInicio !== null) {
+            botaoInicio.hidden = noTorneio;
+        }
         if (botaoTorneio !== null) {
             botaoTorneio.hidden = !noTorneio;
         }
@@ -388,6 +393,12 @@ export function iniciarLuta(estado: EstadoUI): void {
         if (botaoTorneio !== null) {
             botaoTorneio.hidden = true;
         }
+        if (botaoNova !== null) {
+            botaoNova.hidden = true;
+        }
+        if (botaoInicio !== null) {
+            botaoInicio.hidden = true;
+        }
         finalizar!.hidden = true;
         combo!.classList.remove("on");
         anuncio!.className = "luta-anuncio";
@@ -440,6 +451,34 @@ export function iniciarLuta(estado: EstadoUI): void {
         estado.luta = sessao.revanche();
         preparar(estado.luta);
     });
+
+    const sairDaLuta = (destino: Tela): void => {
+        pararLaco();
+        controles.soltarTudo();
+        sessao = null;
+        estado.luta = null;
+        estado.sessao = null;
+        estado.reiniciarPartida = null;
+        fim!.hidden = true;
+        campo!.hidden = true;
+        irPara(destino);
+    };
+
+    botaoNova?.addEventListener("click", () => sairDaLuta("equipe"));
+    botaoInicio?.addEventListener("click", () => sairDaLuta("inicio"));
+
+    // Ao sair durante uma luta avulsa, descarta a sessão. No torneio,
+    // a navegação para a chave precisa preservar o fluxo do campeonato.
+    botaoSair?.addEventListener("click", () => {
+        if (sessao?.contexto === null) {
+            estado.luta = null;
+            estado.sessao = null;
+            estado.reiniciarPartida = null;
+            sessao = null;
+            pararLaco();
+        }
+    });
+
     document.addEventListener("visibilitychange", () => {
         if (document.hidden && rodando && !pausado && sessao !== null && !sessao.luta.terminou) {
             alternarPausa();
