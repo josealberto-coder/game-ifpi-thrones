@@ -1,3 +1,4 @@
+
 import { DIFICULDADES, type Dificuldade, type Elenco, type Personagem } from "../index.js";
 import { el, retratoDe } from "./dom.js";
 import type { EstadoUI, ModoId } from "./estado.js";
@@ -89,6 +90,7 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
     if (listaModos === null || listaLutadores === null || dica === null || iniciar === null) {
         return;
     }
+
     if (campoQuem instanceof HTMLSelectElement && campoDificuldade instanceof HTMLSelectElement) {
         campoQuem.replaceChildren(...QUEM_JOGA.map(([valor, rotulo]) => new Option(rotulo, valor)));
         campoDificuldade.replaceChildren(...DIFICULDADES.map((d) => new Option(NOMES_DIFICULDADE[d], d)));
@@ -280,6 +282,7 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
         });
         estado.sessao = null;
         estado.luta = null;
+        estado.reiniciarPartida = null;
         irPara("torneio");
     };
 
@@ -292,12 +295,29 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
             if (estado.modo === "mortal") {
                 estado.luta = montarLuta();
                 estado.sessao = null;
+                estado.reiniciarPartida = () => {
+                    estado.luta = montarLuta();
+                    estado.sessao = null;
+                    irPara("arena");
+                };
                 irPara("arena");
                 return;
             }
             const sessao = montarSessao();
             estado.luta = null;
             estado.sessao = sessao;
+
+            if (estado.modo === "duelo") {
+                estado.reiniciarPartida = () => {
+                    estado.luta = null;
+                    estado.sessao = montarSessao();
+                    desenharArena(estado.sessao, estado);
+                    irPara("arena");
+                };
+            } else {
+                estado.reiniciarPartida = null;
+            }
+
             desenharArena(sessao, estado);
             irPara("arena");
         } catch (erro) {

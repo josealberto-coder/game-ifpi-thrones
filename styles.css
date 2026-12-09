@@ -557,3 +557,78 @@ html:has(#arena-campo.duelo-mode), body:has(#arena-campo.duelo-mode){overflow:hi
 .torneio-aviso{text-align:left}
 .chave-rodada{flex:0 0 78vw}
 }
+/* ===== Painel de encerramento: ações após o combate ===== */
+#luta-fim,
+#arena-fim {
+  position: fixed;
+  z-index: 10001;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(620px, calc(100vw - 28px));
+  max-width: 620px;
+  margin: 0;
+  padding: clamp(18px, 3vw, 30px);
+  text-align: center;
+  background: linear-gradient(135deg, #21151a, #54221d 52%, #21151a);
+  border: 3px solid #e8bd63;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .78), 0 0 34px rgba(255, 105, 38, .42);
+  animation: painelFimEntrada .28s ease-out both;
+}
+
+#luta-fim h2,
+#arena-fim h2 {
+  margin: 0 0 12px;
+  font: 800 clamp(21px, 4vw, 32px) Cinzel, Georgia, serif;
+  color: #ffe08a;
+  text-shadow: 0 3px #6c1511, 0 0 18px rgba(255, 150, 55, .4);
+}
+
+#luta-fim .sub {
+  margin: 0 0 18px;
+  color: #e4d2bd;
+  line-height: 1.5;
+}
+
+#luta-fim .row,
+#arena-fim .row {
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+#luta-fim .btn,
+#arena-fim .btn {
+  min-width: min(190px, 100%);
+}
+
+@keyframes painelFimEntrada {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 520px) {
+  #luta-fim .row,
+  #arena-fim .row {
+    flex-direction: column;
+  }
+
+  #luta-fim .btn,
+  #arena-fim .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #luta-fim,
+  #arena-fim {
+    animation: none;
+  }
+}
