@@ -35,7 +35,6 @@ O jogo possui cinco classes jogáveis, cada uma com atributos e habilidades pró
 ### 3.2. Modos de jogo
 
 - **Duelo Mortal:** combate individual em melhor de três rodadas, com controles para dois jogadores ou combate contra o computador.
-- **Duelo Arcade:** combate em tempo real com movimentação, ataques, defesa, habilidades especiais, combos e efeitos de impacto.
 - **Batalha em equipe:** confronto entre duas equipes, com gerenciamento de participantes e regras próprias.
 - **Torneio:** chave eliminatória com rodadas, confrontos, folgas, progressão dos vencedores, histórico de partidas e apresentação do campeão.
 
@@ -58,34 +57,8 @@ Os controles variam conforme o modo de luta selecionado. Entre as ações dispon
 - Habilidades especiais.
 - Dash e movimentação rápida.
 
-No Duelo Mortal, os jogadores utilizam os comandos de teclado apresentados na interface da arena. No Duelo Arcade, são utilizados comandos específicos para movimentação e ações de combate.
+No Duelo Mortal, os jogadores utilizam os comandos de teclado apresentados na interface da arena.
 
-### 3.5. Mecânicas do Duelo Arcade
-
-O modo arcade inclui:
-
-- Aceleração e desaceleração com inércia.
-- Limite de velocidade.
-- Colisão entre lutadores.
-- Salto com gravidade.
-- Dash.
-- Defesa com redução de dano.
-- Hitstun e knockback.
-- Hitstop e tremor de câmera.
-- Sistema de combos.
-- Regeneração gradual de energia.
-- Efeitos visuais e projéteis para habilidades específicas.
-- Renderização pixel-perfect dos sprites.
-
-A regeneração de energia no Duelo Arcade varia conforme a classe:
-
-| Classe | Regeneração por segundo |
-|---|---:|
-| Guerreiro | 1 |
-| Mago | 4 |
-| Arqueiro | 2 |
-| Vampiro | 2 |
-| Assassino | 3 |
 
 ## 4. Diferenciais criativos
 
