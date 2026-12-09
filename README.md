@@ -1,550 +1,355 @@
+# O Grande Torneio dos Tronos — Reino de IFPI
 
-import { nomeDoGolpe, type EventoLuta, type Indice, type Luta, type LutadorEmCampo } from "../index.js";
-import { Controles } from "./controles.js";
-import { el, retratoDe } from "./dom.js";
-import type { EstadoUI } from "./estado.js";
-import { DesenhoDaLuta } from "./luta_desenho.js";
-import { aoAbrirTela, irPara, type Tela } from "./navegacao.js";
-import type { SessaoLuta } from "./sessoes.js";
-import { Som } from "./som.js";
+Jogo de combate desenvolvido em TypeScript, no qual personagens de diferentes classes disputam o Trono do Conhecimento. A aplicação reúne duelos individuais, batalhas em equipe e um modo Torneio com chave eliminatória e partidas em tempo real.
 
-const MS_POR_QUADRO = 1000 / 60;
-const MS_DA_APRESENTACAO = 2600;
+## 1. Identificação
 
-interface LadoDoHud {
-    vida: HTMLElement;
-    rastro: HTMLElement;
-    energia: HTMLElement;
-    pips: HTMLElement;
-    /** Vida mostrada na faixa vermelha que acompanha o dano com atraso. */
-    atrasada: number;
-    vitorias: number;
-}
+**Nome do jogo:** O Grande Torneio dos Tronos — Reino de IFPI
 
-function porId<T extends HTMLElement>(id: string, tipo: new () => T): T | null {
-    const elemento = document.getElementById(id);
-    return elemento instanceof tipo ? elemento : null;
-}
+**Repositório oficial:** https://github.com/josealberto-coder/game-ifpi-thrones
 
-function nomeDoLado(l: LutadorEmCampo): string {
-    return l.personagem.nome;
-}
+| Integrante | GitHub | Responsabilidade principal |
+|---|---|---|
+| Vinícius Lucena | [@v95240918-sudo](https://github.com/v95240918-sudo) | Arquitetura e modelagem orientada a objetos |
+| Natanael | [@natanael1087-debug](https://github.com/natanael1087-debug) | Mecânicas de personagens e combate |
+| José Alberto | [@josealberto-coder](https://github.com/josealberto-coder) | Interface web e identidade visual |
 
-/**
- * Tela do Duelo Mortal: liga a mecânica (Luta), o computador, o desenho, o som e os controles.
- * Aqui não há regra de luta: só se lê o estado da Luta para mostrar e se entrega o que foi apertado.
- */
-export function iniciarLuta(estado: EstadoUI): void {
-    const campo = document.getElementById("luta-campo");
-    const tela = porId("luta-canvas", HTMLCanvasElement);
-    const hud = document.getElementById("luta-hud");
-    const anuncio = document.getElementById("luta-anuncio");
-    const combo = document.getElementById("luta-combo");
-    const finalizar = document.getElementById("luta-finalizar");
-    const apresentacao = document.getElementById("luta-vs");
-    const pausaTela = document.getElementById("luta-pausa");
-    const ajuda = document.getElementById("luta-ajuda");
-    const fim = document.getElementById("luta-fim");
-    const fimTexto = document.getElementById("luta-fim-texto");
-    const fimDetalhe = document.getElementById("luta-fim-detalhe");
-    const botaoPausa = document.getElementById("btn-luta-pausa");
-    const botaoSom = document.getElementById("btn-luta-som");
-    const botaoRevanche = document.getElementById("btn-luta-revanche");
-    const botaoNova = document.getElementById("btn-luta-nova");
-    const botaoTorneio = document.getElementById("btn-luta-torneio");
-    const botaoSair = document.getElementById("btn-luta-sair");
-    const botaoInicio = document.getElementById("btn-luta-inicio");
+## 2. Descrição
 
-    if (campo === null || tela === null || hud === null || anuncio === null || combo === null || finalizar === null || apresentacao === null
-        || pausaTela === null || ajuda === null || fim === null || fimTexto === null || fimDetalhe === null
-        || botaoPausa === null || botaoSom === null || botaoRevanche === null) {
-        return;
+O Grande Torneio dos Tronos é um jogo de luta com temática própria do IFPI. O jogador escolhe combatentes de classes distintas e participa de confrontos individuais, batalhas entre equipes ou de um torneio eliminatório.
+
+O projeto foi desenvolvido em TypeScript, utilizando princípios de programação orientada a objetos. A aplicação mantém a separação entre a mecânica do jogo, localizada em `src/`, e os componentes de interface, organizados em `src/ui/`.
+
+## 3. Funcionalidades
+
+### 3.1. Personagens e classes
+
+O jogo possui cinco classes jogáveis, cada uma com atributos e habilidades próprios:
+
+- **Guerreiro:** maior resistência e foco no combate corpo a corpo.
+- **Mago:** utiliza habilidades mágicas e possui regeneração de energia elevada.
+- **Arqueiro:** utiliza ataques à distância e procura manter espaço do adversário.
+- **Vampiro:** possui mecânicas de roubo de vida e pressão em combates prolongados.
+- **Assassino:** prioriza mobilidade, dash e ataques rápidos.
+
+### 3.2. Modos de jogo
+
+- **Duelo Mortal:** combate individual em melhor de três rodadas, com controles para dois jogadores ou combate contra o computador.
+- **Duelo Arcade:** combate em tempo real com movimentação, ataques, defesa, habilidades especiais, combos e efeitos de impacto.
+- **Batalha em equipe:** confronto entre duas equipes, com gerenciamento de participantes e regras próprias.
+- **Torneio:** chave eliminatória com rodadas, confrontos, folgas, progressão dos vencedores, histórico de partidas e apresentação do campeão.
+
+### 3.3. Modo Torneio
+
+A tela do Torneio apresenta o chaveamento visual, os confrontos de cada rodada, os participantes que recebem folga, o cartaz do próximo confronto, o histórico das partidas e a tela de campeão.
+
+As partidas do chaveamento podem ser disputadas em tempo real, utilizando o motor de luta e os controles do Duelo Mortal. O modo também possui opções para definir quem joga, a dificuldade do computador e qual combatente será controlado pelo jogador.
+
+É possível disputar o confronto atual ou utilizar as opções de simulação de partidas e torneio.
+
+### 3.4. Controles do combate
+
+Os controles variam conforme o modo de luta selecionado. Entre as ações disponíveis estão:
+
+- Movimentação para esquerda e direita.
+- Pulo.
+- Agachamento e defesa.
+- Ataques físicos.
+- Habilidades especiais.
+- Dash e movimentação rápida.
+
+No Duelo Mortal, os jogadores utilizam os comandos de teclado apresentados na interface da arena. No Duelo Arcade, são utilizados comandos específicos para movimentação e ações de combate.
+
+### 3.5. Mecânicas do Duelo Arcade
+
+O modo arcade inclui:
+
+- Aceleração e desaceleração com inércia.
+- Limite de velocidade.
+- Colisão entre lutadores.
+- Salto com gravidade.
+- Dash.
+- Defesa com redução de dano.
+- Hitstun e knockback.
+- Hitstop e tremor de câmera.
+- Sistema de combos.
+- Regeneração gradual de energia.
+- Efeitos visuais e projéteis para habilidades específicas.
+- Renderização pixel-perfect dos sprites.
+
+A regeneração de energia no Duelo Arcade varia conforme a classe:
+
+| Classe | Regeneração por segundo |
+|---|---:|
+| Guerreiro | 1 |
+| Mago | 4 |
+| Arqueiro | 2 |
+| Vampiro | 2 |
+| Assassino | 3 |
+
+## 4. Diferenciais criativos
+
+- Universo temático inspirado no ambiente acadêmico do IFPI.
+- Cinco classes com atributos, estilos de combate e habilidades diferentes.
+- Combinação de duelos, batalhas em equipe e torneio eliminatório.
+- Torneio com chaveamento visual, folgas, histórico e campeão.
+- Partidas do torneio integradas ao combate em tempo real.
+- Combate arcade com movimentação baseada em física simplificada e feedback visual de impacto.
+- Identidade visual inspirada em jogos clássicos de luta arcade.
+- Personagens com características visuais individuais e sprites de combate.
+- Arquitetura organizada em camadas, separando mecânica e interface.
+
+## 5. Contribuições
+
+| Integrante | Responsabilidade | Principais contribuições |
+|---|---|---|
+| Vinícius Lucena | Arquitetura | Modelagem das classes, hierarquia de herança, encapsulamento, polimorfismo, sobrescrita e organização do código. |
+| Natanael | Mecânicas | Personagens, habilidades especiais, atributos, balanceamento e regras de combate. |
+| José Alberto | Interface e identidade visual | HTML/CSS, telas, componentes visuais, interação com o jogador, aprimoramento visual dos personagens e identidade arcade. |
+| Todos | Qualidade e integração | Exceções personalizadas, testes automatizados, integração das funcionalidades, validação e correções. |
+
+## 6. Utilização de Inteligência Artificial
+
+As ferramentas de inteligência artificial foram utilizadas como apoio incremental durante o desenvolvimento. As sugestões foram analisadas e adaptadas ao código existente. A equipe permaneceu responsável pela compreensão, integração e validação das alterações.
+
+### 6.1. Vinícius Lucena — Arquitetura e organização do código
+
+**Exemplo 1 — Análise da arquitetura orientada a objetos**
+
+**Objetivo:** compreender e organizar a arquitetura do projeto, identificando responsabilidades das classes, atributos, métodos, herança, encapsulamento, polimorfismo e dependências entre os componentes.
+
+**Prompt utilizado:**
+
+> Analise a estrutura existente do projeto de jogo em TypeScript. Identifique as classes, seus atributos e métodos, as relações de herança e composição, e como os princípios de orientação a objetos — encapsulamento, herança e polimorfismo — estão sendo aplicados. Explique as responsabilidades de cada parte e a relação entre a mecânica e a interface. Considere a estrutura atual do projeto e não proponha uma reescrita desnecessária.
+
+**Resultado e validação:** a IA foi utilizada como apoio para compreender a arquitetura e orientar a organização das responsabilidades. As sugestões foram confrontadas com os arquivos existentes e com a estrutura implementada.
+
+**Exemplo 2 — Evolução controlada da arquitetura**
+
+**Objetivo:** orientar alterações graduais, evitando mudanças amplas que pudessem comprometer dependências e responsabilidades já estabelecidas.
+
+**Prompt utilizado:**
+
+> Vamos evoluir a arquitetura do projeto de forma incremental, alterando um arquivo por vez. Comece por `src/ui/arena.ts`. Antes de propor mudanças, considere as responsabilidades do arquivo e suas dependências com os demais módulos. Preserve o padrão do projeto, explique o que será alterado e apresente o conteúdo completo do arquivo quando houver modificação. Não altere arquivos não solicitados sem justificar a necessidade.
+
+**Resultado e validação:** a IA apoiou a análise e a evolução incremental dos arquivos. As alterações foram integradas ao projeto e a compilação foi verificada com `npm run build`, concluída sem erros.
+
+### 6.2. Natanael — Mecânicas e modo Torneio
+
+**Exemplo 1 — Implementação da interface do modo Torneio**
+
+**Objetivo:** criar a interface visual do modo Torneio utilizando a classe `Torneio` já existente e respeitando a separação entre mecânica e interface.
+
+**Prompt utilizado:**
+
+> No projeto em anexo, implemente o modo torneio. Ele já tem a classe Torneio, mas não tem interface: crie uma tela com o chaveamento visual (rodadas, confrontos, quem folga), cartaz de confronto, tela de campeão e histórico das partidas. Mantenha o padrão do projeto: mecânica em src/, interface em src/ui/, nomes em português e testes em npm test.
+
+**Resultado e validação:** a solicitação orientou a implementação da tela do torneio e dos elementos de acompanhamento da competição, incluindo chaveamento, confrontos, folgas, apresentação do confronto, campeão e histórico. Após a implementação, Natanael informou que executou `npm test` para validar o projeto.
+
+**Exemplo 2 — Partidas do torneio em tempo real**
+
+**Objetivo:** integrar o combate em tempo real às partidas do chaveamento, reutilizando a experiência de jogo do Duelo Mortal.
+
+**Prompt utilizado:**
+
+> No modo torneio as partidas estão sendo jogadas por turnos e ficou sem jogabilidade. Faça cada partida da chave ser uma luta em tempo real, igual ao modo Duelo Mortal, com os mesmos controles e com as opções "quem joga", "dificuldade" e qual combatente eu controlo.
+
+**Resultado e validação:** a solicitação orientou a integração das lutas em tempo real ao fluxo do torneio e a manutenção das opções de configuração de jogador, dificuldade e combatente controlado. Após a implementação, Natanael informou que executou `npm test`.
+
+### 6.3. José Alberto — Interface e identidade visual
+
+**Exemplo 1 — Aprimoramento visual dos personagens**
+
+**Objetivo:** reformular visualmente os cinco personagens, aprimorando os sprites da tela de seleção e das animações de combate, mantendo a identidade individual de cada classe.
+
+**Prompt utilizado:**
+
+> Use este documento como instrução para reformular visualmente os personagens do jogo, tomando a imagem de referência como padrão obrigatório.
+>
+> **Personagens:**
+>
+> **Guerreiro:** armadura dourada com aparência metálica, capacete dourado com visor escuro e crista vermelha, espada prateada com reflexos metálicos, escudo detalhado, capa vermelha e iluminação e sombreamento na armadura.
+>
+> **Mago:** capuz azul, longa barba branca, vestimenta azul com diferentes tonalidades, cajado de madeira com cristal mágico azul brilhante e partículas mágicas ao redor.
+>
+> **Arqueiro:** capuz e roupas verdes detalhadas, cinto marrom, botas e proteções de couro, arco de madeira e aljava com flechas nas costas, mantendo a expressão facial semelhante à referência.
+>
+> **Vampiro:** pele extremamente pálida, cabelos escuros, olhos vermelhos brilhantes, capa preta com interior vermelho e gola alta e pontiaguda, roupa preta com detalhes dourados e cálice na mão.
+>
+> **Assassino:** capuz preto, rosto completamente sombreado, olhos azulados brilhantes, lenço cobrindo parte do rosto, vestimentas pretas e cinzas, cintos, proteções e duas lâminas curvas.
+>
+> **Qualidade visual:** Pixel Art de alta qualidade, contornos definidos, sombreamento detalhado, iluminação dinâmica, reflexos metálicos, texturas nas roupas e armaduras, detalhes anatômicos e proporções consistentes.
+>
+> **Tela de seleção:** preservar os cinco personagens lado a lado, cenário de castelo medieval ao fundo com tochas acesas, bandeiras vermelhas com símbolos dourados e nomes dos personagens em placas na parte inferior.
+>
+> **Animações de combate:** aprimorar os sprites utilizados durante as batalhas, mantendo as características visuais da tela de seleção. Preservar aparência, cores, equipamentos, vestimentas, proporções corporais e formato das armas em idle, caminhada, corrida, salto, ataque, defesa e recebimento de dano.
+>
+> **Regras de implementação:** analisar a estrutura do projeto antes de alterar os arquivos, preservar a arquitetura original, não remover funcionalidades, não alterar desnecessariamente os sistemas de combate e controles, não quebrar animações, preservar nomes, caminhos e referências dos arquivos e manter a compatibilidade entre sprites e sistema de animação. Utilizar transparência quando necessário e ajustar tamanho, posicionamento e enquadramento.
+>
+> **Resultado esperado:** obter um resultado visualmente próximo da imagem de referência, com personagens detalhados e acabamento profissional, tratando a fidelidade visual como prioridade.
+
+**Resultado e validação:** o prompt orientou o aprimoramento artístico dos cinco personagens, da tela de seleção e dos sprites utilizados nas animações de combate, estabelecendo requisitos de fidelidade visual e preservação da arquitetura e dos sistemas existentes.
+
+**Exemplo 2 — Identidade visual arcade**
+
+**Objetivo:** aprimorar a apresentação visual do jogo, adotando uma estética de jogos de luta arcade.
+
+**Prompt utilizado:**
+
+> Adicione no visual do meu jogo uma aparencia arcade, estilo o jogo mortal kombat
+
+**Resultado e validação:** a IA foi utilizada como apoio para orientar a evolução estética da interface e da apresentação visual do jogo, buscando uma identidade inspirada nos jogos clássicos de luta arcade. A validação deve considerar a integração visual com os personagens, cenários e elementos existentes.
+
+## 7. Execução
+
+### 7.1. Requisitos
+
+- Node.js instalado.
+- npm instalado.
+- Navegador moderno.
+
+### 7.2. Instalação e execução
+
+Na pasta raiz do projeto, execute:
+
+```bash
+npm install
+npm run build
+npm run serve
+```
+
+Depois, abra no navegador o endereço local informado pelo comando `npm run serve`.
+
+Como a aplicação utiliza módulos ES, não abra o `index.html` diretamente por duplo clique. Utilize um servidor HTTP.
+
+A pasta `dist/` contém os arquivos JavaScript gerados pela compilação. Sempre que houver alterações nos arquivos de `src/`, execute novamente `npm run build` antes de testar a aplicação.
+
+### 7.3. Testes automatizados
+
+Para executar a suíte principal:
+
+```bash
+npm test
+```
+
+Testes específicos disponíveis:
+
+```bash
+npm run teste:equipe
+npm run teste:torneio
+```
+
+### 7.4. Organização do código
+
+```text
+index.html, styles.css       Estrutura e estilos da aplicação
+assets/                      Imagens e recursos visuais
+src/index.ts                 Ponto de entrada/exportações da mecânica
+src/models/                  Jogador, Elenco, habilidades e personagens
+src/turno.ts                 Ações do combate por turnos
+src/batalha.ts               Duelo 1x1 por turnos
+src/batalha_equipe.ts        Batalha entre equipes
+src/chaveamento.ts           Rodadas, confrontos, folgas e progressão da chave
+src/torneio.ts               Coordenação do torneio
+src/luta.ts                  Motor de luta em tempo real
+src/luta_*.ts                Componentes auxiliares da mecânica de luta
+src/erros.ts                 Exceções personalizadas
+src/ui/                      Telas, controles, eventos e apresentação
+src/ui/torneio.ts            Interface do chaveamento e do torneio
+src/ui/campeonato.ts         Integração do torneio com o motor de combate
+src/main.ts                  Inicialização e integração da aplicação
+```
+
+## 8. Publicação
+
+O projeto possui configuração para publicação pelo GitHub Pages por meio do workflow `.github/workflows/pages.yml`.
+
+**Repositório oficial:**
+
+https://github.com/josealberto-coder/game-ifpi-thrones
+
+**Aplicação publicada:**
+
+Adicionar aqui a URL efetiva do GitHub Pages após a publicação e a confirmação do endereço em *Settings → Pages*.
+
+## Diagrama de classes
+
+O diagrama abaixo representa uma visão geral das principais classes e relações da mecânica do jogo.
+
+```mermaid
+classDiagram
+    class Jogador {
+        <<abstract>>
+        +nome
+        +vida
+        +energia
+        +atacar(alvo) number
+        +receberDano(valor) number
+        +estaVivo() boolean
+        +recuperarVida(valor) void
+        +gastarEnergia(valor) boolean
+        +recuperarEnergia(valor) void
     }
 
-    const desenho = new DesenhoDaLuta(tela);
-    desenho.movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const som = new Som();
-
-    let sessao: SessaoLuta | null = null;
-    let lados: [LadoDoHud, LadoDoHud] | null = null;
-    let tempoHud: HTMLElement | null = null;
-    let rodadaHud: HTMLElement | null = null;
-    let frame = 0;
-    let rodando = false;
-    let pausado = false;
-    let ultimo = 0;
-    let acumulado = 0;
-    let apresentacaoAte = 0;
-    let fimMostrado = false;
-
-    const visivel = (): boolean => !campo.hidden && sessao !== null;
-    const controles = new Controles(() => visivel() && rodando, () => alternarPausa());
-    controles.ligar();
-
-    // Os navegadores só liberam o som depois de um clique ou tecla.
-    const liberarSom = (): void => som.ativar();
-    window.addEventListener("pointerdown", liberarSom);
-    window.addEventListener("keydown", liberarSom);
-
-    // ---------------------------------------------------------------------------------------
-    // HUD
-    // ---------------------------------------------------------------------------------------
-
-    function construirHud(s: SessaoLuta): void {
-        const luta = s.luta;
-        hud!.replaceChildren();
-
-        const montar = (indice: Indice): LadoDoHud => {
-            const l = luta.lutadores[indice];
-            const lado = el("div", indice === 0 ? "hud-lado" : "hud-lado dir");
-            const retrato = el("img", "hud-retrato");
-            retrato.src = retratoDe(l.personagem.classe);
-            retrato.alt = "";
-            const info = el("div", "hud-info");
-            const nome = el("div", "hud-nome");
-            const pips = el("span", "hud-pips");
-            pips.setAttribute("aria-label", "Rodadas vencidas");
-            nome.append(el("b", undefined, nomeDoLado(l)), el("span", "sub", ` · ${l.personagem.classe}`), pips);
-            const vida = el("div", "hud-vida");
-            const rastro = el("i", "rastro");
-            const cheia = el("i", "cheia");
-            vida.append(rastro, cheia);
-            vida.setAttribute("role", "progressbar");
-            vida.setAttribute("aria-label", `Vida de ${nomeDoLado(l)}`);
-            const energia = el("div", "hud-energia");
-            const energiaCheia = el("i");
-            energia.append(energiaCheia);
-            energia.setAttribute("role", "progressbar");
-            energia.setAttribute("aria-label", `Energia de ${nomeDoLado(l)}`);
-            info.append(nome, vida, energia);
-            lado.append(retrato, info);
-            hud!.append(lado);
-            return { vida: cheia, rastro, energia: energiaCheia, pips, atrasada: 1, vitorias: -1 };
-        };
-
-        const a = montar(0);
-        const centro = el("div", "hud-centro");
-        tempoHud = el("div", "hud-tempo", "60");
-        rodadaHud = el("small", undefined, "");
-        centro.append(tempoHud, rodadaHud);
-        hud!.append(centro);
-        const b = montar(1);
-        lados = [a, b];
+    class ComHabilidade {
+        <<interface>>
+        +podeUsarHabilidade() boolean
+        +usarHabilidade(alvo) number
     }
 
-    function atualizarHud(luta: Luta): void {
-        if (lados === null || tempoHud === null || rodadaHud === null) {
-            return;
-        }
+    class Guerreiro
+    class Mago
+    class Arqueiro
+    class Vampiro
+    class Assassino
 
-        for (const indice of [0, 1] as const) {
-            const lado = lados[indice];
-            const p = luta.lutadores[indice].personagem;
-            const vida = p.vidaMaxima > 0 ? p.vida / p.vidaMaxima : 0;
-            const energia = p.energiaMaxima > 0 ? p.energia / p.energiaMaxima : 0;
-            lado.vida.style.width = `${(vida * 100).toFixed(1)}%`;
-            lado.vida.parentElement?.classList.toggle("baixa", vida <= 0.3 && vida > 0);
-            lado.vida.parentElement?.setAttribute("aria-valuenow", String(p.vida));
-            lado.vida.parentElement?.setAttribute("aria-valuemax", String(p.vidaMaxima));
-            lado.energia.style.width = `${(energia * 100).toFixed(1)}%`;
-            lado.energia.parentElement?.setAttribute("aria-valuenow", String(p.energia));
-            lado.energia.parentElement?.setAttribute("aria-valuemax", String(p.energiaMaxima));
-            // A faixa vermelha desce devagar atrás da vida.
-            lado.atrasada = vida >= lado.atrasada ? vida : Math.max(vida, lado.atrasada - 0.006);
-            lado.rastro.style.width = `${(lado.atrasada * 100).toFixed(1)}%`;
-
-            const vitorias = luta.lutadores[indice].vitorias;
-            if (vitorias !== lado.vitorias) {
-                lado.vitorias = vitorias;
-                lado.pips.replaceChildren(...Array.from({ length: luta.rodadasParaVencer }, (_, i) => el("i", i < vitorias ? "on" : "")));
-            }
-        }
-
-        const contando = luta.fase === "apresentacao";
-        tempoHud.textContent = String(contando ? Math.max(0, luta.tempoRestante) : luta.tempoRestante);
-        tempoHud.classList.toggle("urgente", luta.fase === "luta" && luta.tempoRestante <= 10);
-        rodadaHud.textContent = `Rodada ${luta.rodada}`;
+    class Elenco {
+        +recrutar(id,nome,classe) Personagem
+        +obter(id) Personagem
+        +renovar(id) Personagem
     }
 
-    function atualizarCombo(luta: Luta): void {
-        const c = luta.combo;
-        const mostrar = c !== null && c.golpes >= 2 && (c.ativo || c.idade < 70);
-        combo!.classList.toggle("on", mostrar);
-
-        if (c === null || !mostrar) {
-            return;
-        }
-
-        const autor = luta.lutadores[c.autor];
-        const outroLado = luta.lutadores[c.autor === 0 ? 1 : 0];
-        combo!.classList.toggle("dir", autor.x > outroLado.x);
-        combo!.replaceChildren(el("b", undefined, `${c.golpes} GOLPES`), el("span", undefined, `${c.dano} de dano`));
+    class Batalha {
+        +jogar(tipo) ResultadoTurno
+        +jogarAutomatico() ResultadoTurno
     }
 
-    function atualizarFinalizacao(luta: Luta): void {
-        const d = luta.desfecho;
-        const mostrar = luta.fase === "finalizar" && d !== null && d.vencedor !== null && sessao !== null && sessao.cpus[d.vencedor] === null;
-        finalizar!.hidden = !mostrar;
-
-        if (!mostrar || d === null || d.vencedor === null) {
-            return;
-        }
-
-        const vencedor = luta.lutadores[d.vencedor];
-        const perdedor = luta.lutadores[d.vencedor === 0 ? 1 : 0];
-        const seta = vencedor.direcao === 1 ? "→" : "←";
-        const longe = Math.abs(perdedor.x - vencedor.x) > 150;
-        const segundos = Math.ceil(luta.quadrosParaFinalizar / 60);
-
-        finalizar!.replaceChildren(
-            el("b", undefined, `${seta} ${seta} ↓ + HABILIDADE`),
-            el("span", undefined, longe ? "Chegue mais perto!" : `Finalização: ${vencedor.perfil.finalizacao} (${segundos}s)`),
-        );
+    class BatalhaEmEquipe {
+        +equipeDe(personagem) Equipe
+        +jogar(tipo,alvo) ResultadoTurno
+        +jogarAutomatico() ResultadoTurno
     }
 
-    // ---------------------------------------------------------------------------------------
-    // Quadro a quadro
-    // ---------------------------------------------------------------------------------------
-
-    function anunciar(texto: string, estilo: "normal" | "forte" | "sangue"): void {
-        anuncio!.className = "luta-anuncio";
-        anuncio!.textContent = texto;
-        void anuncio!.offsetWidth;
-        anuncio!.className = `luta-anuncio on ${estilo}`;
+    class Chaveamento {
+        +registrar(vencedor) Confronto
     }
 
-    function reagir(eventos: readonly EventoLuta[]): void {
-        for (const e of eventos) {
-            switch (e.tipo) {
-                case "anuncio":
-                    anunciar(e.texto, e.estilo);
-                    som.tocar(e.estilo === "sangue" ? "fatalidade" : "anuncio");
-                    break;
-                case "golpe":
-                    som.tocar(e.bloqueado ? "bloqueio" : e.critico || e.derrubou ? "pesado" : "golpe");
-                    break;
-                case "golpe-iniciado":
-                    som.tocar("ar");
-                    break;
-                case "projetil":
-                    som.tocar(e.projetil === "fogo" ? "fogo" : "flecha");
-                    break;
-                case "choque": som.tocar("choque"); break;
-                case "pulo": som.tocar("pulo"); break;
-                case "queda": som.tocar("queda"); break;
-                case "ko": som.tocar("ko"); break;
-                case "sem-energia": som.tocar("sem-energia"); break;
-                default: break;
-            }
-        }
+    class Torneio {
+        +avancar() Batalha
+        +jogarAutomatico(limiteDeTurnosPorPartida) Personagem
     }
 
-    function simular(s: SessaoLuta): void {
-        const dois = s.quem === "p1-p2";
-        const a = s.cpus[0]?.decidir(s.luta) ?? (dois ? controles.jogador1() : controles.jogadorUnico());
-        const b = s.cpus[1]?.decidir(s.luta) ?? controles.jogador2();
-        s.luta.passo([a, b]);
-        controles.fimDoPasso();
-        reagir(s.luta.eventos);
-        desenho.processar(s.luta.eventos, s.luta);
+    class Luta {
+        +passo(entradas) void
     }
 
-    function velocidadeDoTempo(luta: Luta): number {
-        // Câmera lenta no golpe final.
-        const d = luta.desfecho;
-        return luta.fase === "desfecho" && d !== null && d.motivo !== "tempo" ? 0.35 : 1;
-    }
+    Jogador <|-- Guerreiro
+    Jogador <|-- Mago
+    Jogador <|-- Arqueiro
+    Jogador <|-- Vampiro
+    Jogador <|-- Assassino
 
-    function quadro(agora: number): void {
-        frame = requestAnimationFrame(quadro);
-        const s = sessao;
+    ComHabilidade <|.. Guerreiro
+    ComHabilidade <|.. Mago
+    ComHabilidade <|.. Arqueiro
+    ComHabilidade <|.. Vampiro
+    ComHabilidade <|.. Assassino
 
-        if (s === null) {
-            return;
-        }
+    Elenco ..> Jogador : cria e administra
+    Batalha --> Jogador : utiliza personagens
+    BatalhaEmEquipe --> Jogador : utiliza personagens
+    Torneio --> Chaveamento : organiza confrontos
+    Torneio --> Batalha : partidas por turnos
+    Luta --> Jogador : controla combatentes em tempo real
+```
 
-        const luta = s.luta;
-        const delta = Math.min(100, agora - ultimo);
-        ultimo = agora;
-
-        if (!pausado && agora >= apresentacaoAte) {
-            acumulado += delta * velocidadeDoTempo(luta);
-            let passos = 0;
-
-            while (acumulado >= MS_POR_QUADRO && passos < 5) {
-                acumulado -= MS_POR_QUADRO;
-                passos++;
-                simular(s);
-            }
-
-            acumulado = Math.min(acumulado, MS_POR_QUADRO * 5);
-        }
-
-        if (apresentacao!.hidden === false && agora >= apresentacaoAte) {
-            apresentacao!.hidden = true;
-        }
-
-        desenho.desenhar(luta);
-        atualizarHud(luta);
-        atualizarCombo(luta);
-        atualizarFinalizacao(luta);
-
-        if (luta.terminou && !fimMostrado && luta.quadroDaFase > 70) {
-            mostrarFim(s);
-        }
-    }
-
-    function mostrarFim(s: SessaoLuta): void {
-        fimMostrado = true;
-        const luta = s.luta;
-        const vencedor = luta.indiceDoVencedor;
-
-        if (vencedor === null) {
-            return;
-        }
-
-        const v = luta.lutadores[vencedor];
-        const d = luta.lutadores[vencedor === 0 ? 1 : 0];
-        const finalizacoes = luta.historico.filter((r) => r.finalizacao).length;
-        const placar = `Rodadas ${v.vitorias} a ${d.vitorias}`;
-        const noTorneio = s.contexto !== null;
-
-        fimTexto!.textContent = noTorneio
-            ? `${v.personagem.nome} (${v.personagem.classe}) venceu a partida do torneio!`
-            : `${v.personagem.nome} (${v.personagem.classe}) venceu o Duelo Mortal!`;
-
-        fimDetalhe!.textContent = `${placar}.${finalizacoes > 0 ? ` Finalizações: ${finalizacoes}.` : ""}`;
-        fim!.hidden = false;
-
-        // Numa partida de torneio não há revanche: o resultado vai direto para a chave.
-        botaoRevanche!.hidden = noTorneio;
-
-        if (botaoNova !== null) {
-            botaoNova.hidden = noTorneio;
-        }
-
-        if (botaoInicio !== null) {
-            botaoInicio.hidden = noTorneio;
-        }
-
-        if (botaoTorneio !== null) {
-            botaoTorneio.hidden = !noTorneio;
-        }
-
-        if (s.contexto !== null) {
-            s.contexto.registrar(vencedor, finalizacoes > 0 ? `${placar} · finalização` : placar);
-        }
-
-        (noTorneio ? botaoTorneio ?? botaoRevanche! : botaoRevanche!).focus();
-    }
-
-    // ---------------------------------------------------------------------------------------
-    // Montagem e controle
-    // ---------------------------------------------------------------------------------------
-
-    function construirAjuda(s: SessaoLuta): void {
-        ajuda!.replaceChildren();
-        const luta = s.luta;
-
-        for (const indice of [0, 1] as const) {
-            const l = luta.lutadores[indice];
-            const p = l.personagem;
-            const humano = s.cpus[indice] === null;
-            const caixa = el("div", "box");
-            const titulo = el("h2");
-            titulo.append(`${p.nome} `, el("span", "sub", `· ${p.classe}`));
-            caixa.append(titulo);
-            caixa.append(el("p", "sub", l.perfil.resumo));
-            caixa.append(el("div", "sub", `Vida ${p.vidaMaxima} · Atq ${p.ataque} · Def ${p.defesa} · Vel ${p.velocidade} · Energia ${p.energiaMaxima}`));
-
-            if (!humano) {
-                caixa.append(el("p", undefined, `Controlado pelo computador (${{ facil: "fácil", normal: "normal", dificil: "difícil" }[s.dificuldade]}).`));
-            } else {
-                const jogador2 = s.quem === "p1-p2" && indice === 1;
-                const t = jogador2
-                    ? { mover: "← →", pular: "↑", agachar: "↓", ataque: ",", forte: ".", habilidade: "/ (ou ;)", bloqueio: "Shift direito" }
-                    : { mover: "A D", pular: "W", agachar: "S", ataque: "F", forte: "G", habilidade: "H", bloqueio: "Shift" };
-
-                const lista = el("dl", "golpes");
-                const linha = (tecla: string, nome: string): void => {
-                    lista.append(el("dt", undefined, tecla), el("dd", undefined, nome));
-                };
-
-                linha(t.mover, "Andar");
-                linha(t.pular, "Pular");
-                linha(t.agachar, "Agachar");
-                linha(t.bloqueio, "Bloquear (agachado, defende golpes baixos)");
-                linha(t.ataque, nomeDoGolpe(p, "ataque"));
-                linha(t.forte, `${nomeDoGolpe(p, "forte")} (alto, derruba)`);
-                linha(`${t.agachar} + ${t.ataque}`, `${nomeDoGolpe(p, "baixo")} (baixo)`);
-                linha(`${t.agachar} + ${t.forte}`, `${nomeDoGolpe(p, "ascendente")} (anti-aéreo)`);
-                linha(`No ar: ${t.ataque}`, nomeDoGolpe(p, "aereo"));
-                linha(t.habilidade, `${nomeDoGolpe(p, "habilidade")} (${p.custoHabilidade} de energia)`);
-                caixa.append(lista);
-
-                if (s.quem === "p1-cpu") {
-                    caixa.append(el("p", "sub", "Também vale o teclado do Jogador 2 (setas e , . /). Em tela de toque, use os botões."));
-                }
-            }
-
-            ajuda!.append(caixa);
-        }
-    }
-
-    function apresentar(s: SessaoLuta): void {
-        const luta = s.luta;
-        apresentacao!.replaceChildren();
-
-        const lado = (indice: Indice): HTMLElement => {
-            const p = luta.lutadores[indice].personagem;
-            const bloco = el("div", indice === 0 ? "vs-lado" : "vs-lado dir");
-            const imagem = el("img");
-            imagem.src = retratoDe(p.classe);
-            imagem.alt = "";
-            bloco.append(imagem, el("b", undefined, p.nome), el("span", undefined, p.classe));
-            return bloco;
-        };
-
-        apresentacao!.append(lado(0), el("div", "vs-x", "VS"), lado(1));
-        apresentacao!.hidden = false;
-    }
-
-    function preparar(s: SessaoLuta): void {
-        sessao = s;
-        desenho.reiniciar();
-        construirHud(s);
-        construirAjuda(s);
-        fim!.hidden = true;
-
-        // Numa partida de torneio, sair da luta leva de volta à chave.
-        if (botaoSair !== null) {
-            botaoSair.dataset["ir"] = s.contexto === null ? "modos" : "torneio";
-            botaoSair.textContent = s.contexto === null ? "Sair da luta" : "Voltar ao torneio";
-        }
-
-        if (botaoTorneio !== null) {
-            botaoTorneio.hidden = true;
-        }
-
-        if (botaoNova !== null) {
-            botaoNova.textContent = "Selecionar personagens";
-            botaoNova.removeAttribute("data-ir");
-        }
-
-        botaoRevanche.textContent = "Reiniciar partida";
-
-        if (botaoInicio !== null) {
-            botaoInicio.hidden = true;
-        }
-
-        finalizar!.hidden = true;
-        combo!.classList.remove("on");
-        anuncio!.className = "luta-anuncio";
-        fimMostrado = false;
-        pausado = false;
-        pausaTela!.hidden = true;
-        acumulado = 0;
-        apresentar(s);
-        apresentacaoAte = performance.now() + MS_DA_APRESENTACAO;
-        controles.soltarTudo();
-        botaoPausa!.textContent = "Pausar";
-    }
-
-    function iniciarLaco(): void {
-        if (rodando) {
-            return;
-        }
-
-        rodando = true;
-        ultimo = performance.now();
-        frame = requestAnimationFrame(quadro);
-    }
-
-    function pararLaco(): void {
-        rodando = false;
-        cancelAnimationFrame(frame);
-        controles.soltarTudo();
-    }
-
-    function alternarPausa(): void {
-        if (sessao === null || sessao.luta.terminou) {
-            return;
-        }
-
-        pausado = !pausado;
-        pausaTela!.hidden = !pausado;
-        botaoPausa!.textContent = pausado ? "Continuar" : "Pausar";
-        controles.soltarTudo();
-    }
-
-    botaoPausa.addEventListener("click", alternarPausa);
-
-    botaoSom.addEventListener("click", () => {
-        som.ligado = !som.ligado;
-        som.ativar();
-        botaoSom.textContent = `Som: ${som.ligado ? "ligado" : "desligado"}`;
-        botaoSom.setAttribute("aria-pressed", String(som.ligado));
-    });
-
-    botaoRevanche.addEventListener("click", () => {
-        if (estado.reiniciarPartida !== null) {
-            estado.reiniciarPartida();
-            return;
-        }
-
-        if (sessao !== null) {
-            estado.luta = sessao.revanche();
-            preparar(estado.luta);
-        }
-    });
-
-    botaoNova?.addEventListener("click", () => {
-        estado.luta = null;
-        estado.sessao = null;
-        estado.reiniciarPartida = null;
-        irPara("equipe");
-    });
-
-    botaoInicio?.addEventListener("click", () => {
-        estado.luta = null;
-        estado.sessao = null;
-        estado.reiniciarPartida = null;
-        irPara("inicio");
-    });
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden && rodando && !pausado && sessao !== null && !sessao.luta.terminou) {
-            alternarPausa();
-        }
-    });
-
-    aoAbrirTela("arena", () => {
-        const atual = estado.luta;
-
-        if (atual === null) {
-            campo.hidden = true;
-            pararLaco();
-            return;
-        }
-
-        campo.hidden = false;
-
-        if (atual !== sessao) {
-            preparar(atual);
-        } else if (!pausado && sessao !== null && !sessao.luta.terminou) {
-            // Voltou de outra tela: continua de onde parou, com a pausa ligada para dar tempo de se preparar.
-            alternarPausa();
-        }
-
-        iniciarLaco();
-    });
-
-    const outras: readonly Tela[] = ["inicio", "menu", "equipe", "modos", "torneio", "regras"];
-
-    for (const t of outras) {
-        aoAbrirTela(t, () => {
-            campo.hidden = true;
-            pararLaco();
-        });
-    }
-}
