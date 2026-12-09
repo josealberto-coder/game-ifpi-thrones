@@ -4,7 +4,7 @@ import type { Dificuldade } from "../index.js";
 import type { Campeonato, MotorDeTorneio } from "./campeonato.js";
 import type { QuemJoga, SessaoBatalha, SessaoLuta } from "./sessoes.js";
 
-export type ModoId = "torneio" | "equipes" | "duelo" | "mortal";
+export type ModoId = "torneio" | "equipes" | "mortal";
 
 /** Só o que a interface precisa lembrar entre as telas. Nenhuma regra de batalha fica aqui. */
 export class EstadoUI {

@@ -4,7 +4,7 @@ import { el, retratoDe } from "./dom.js";
 import type { EstadoUI, ModoId } from "./estado.js";
 import { mostrarErro } from "./mensagens.js";
 import { aoAbrirTela, irPara } from "./navegacao.js";
-import { SessaoDuelo, SessaoEquipes, SessaoLuta, type QuemJoga, type SessaoBatalha } from "./sessoes.js";
+import { SessaoEquipes, SessaoLuta, type QuemJoga, type SessaoBatalha } from "./sessoes.js";
 import { Campeonato, MOTORES } from "./campeonato.js";
 import { desenharArena } from "./arena.js";
 
@@ -31,13 +31,6 @@ const MODOS: readonly InfoModo[] = [
         descricao: "Duas equipes se enfrentam. A cada rodada todos agem, do mais rápido ao mais lento.",
         dica: "Monte a Equipe A e a Equipe B com quantos combatentes quiser.",
         opcoes: [["", "Fora"], ["A", "Equipe A"], ["B", "Equipe B"]],
-    },
-    {
-        id: "duelo",
-        nome: "Duelo",
-        descricao: "Dois combatentes lutam turno a turno. O mais rápido começa.",
-        dica: "Escolha exatamente um Lutador 1 e um Lutador 2.",
-        opcoes: [["", "Fora"], ["A", "Lutador 1"], ["B", "Lutador 2"]],
     },
     {
         id: "mortal",
@@ -240,13 +233,6 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
 
         const ladoA = novo("A");
         const ladoB = novo("B");
-        if (estado.modo === "duelo") {
-            const [a, b] = [ladoA[0], ladoB[0]];
-            if (ladoA.length !== 1 || ladoB.length !== 1 || a === undefined || b === undefined) {
-                throw new Error("No duelo, escolha exatamente um Lutador 1 e um Lutador 2.");
-            }
-            return new SessaoDuelo(a, b);
-        }
         return new SessaoEquipes({ nome: "Equipe A", membros: ladoA }, { nome: "Equipe B", membros: ladoB });
     };
 
@@ -307,16 +293,7 @@ export function iniciarModos(elenco: Elenco, estado: EstadoUI): void {
             estado.luta = null;
             estado.sessao = sessao;
 
-            if (estado.modo === "duelo") {
-                estado.reiniciarPartida = () => {
-                    estado.luta = null;
-                    estado.sessao = montarSessao();
-                    desenharArena(estado.sessao, estado);
-                    irPara("arena");
-                };
-            } else {
-                estado.reiniciarPartida = null;
-            }
+            estado.reiniciarPartida = null;
 
             desenharArena(sessao, estado);
             irPara("arena");
