@@ -398,7 +398,7 @@ export function iniciarDueloArcade(palco: HTMLElement, a: Personagem, b: Persona
                     escalaY = 1 + faseAbertura * .12;
                     inclinacao = classe === "Assassino" ? -.105 : classe === "Arqueiro" ? -.065 : -.035;
                     deslocamentoPose = -Math.sin(Math.min(1, tempoSalto / 170) * Math.PI) * 5;
-                } else if (faseSalto === "topo") {
+                                    } else if (faseSalto === "topo") {
                     const suspensao = 1 - Math.min(1, Math.abs(l.vy) / 115);
                     escalaX = 1 + suspensao * .035;
                     escalaY = 1 - suspensao * .045;
@@ -798,7 +798,7 @@ export function iniciarDueloArcade(palco: HTMLElement, a: Personagem, b: Persona
     };
     const loop = (agora: number) => {
         const dt = Math.min(.035, (agora - ultimo) / 1000);
-        ultimo = agora;
+                ultimo = agora;
         if (!encerrado) {
             if (agora - ultimoSegundo >= 1000) { tempo = Math.max(0, tempo - 1); timer.textContent = String(tempo).padStart(2, "0"); ultimoSegundo = agora; }
             if (agora >= hitstopAte) {

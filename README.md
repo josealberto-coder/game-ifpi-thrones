@@ -1,128 +1,355 @@
-# game-ifpi-thrones
+# O Grande Torneio dos Tronos — Reino de IFPI
 
-O Grande Torneio dos Tronos, no Reino de IFPI: combatentes de várias classes disputam o Trono do Conhecimento em duelos, batalhas de equipe e torneios.
+Jogo de combate desenvolvido em TypeScript, no qual personagens de diferentes classes disputam o Trono do Conhecimento. A aplicação reúne duelos individuais, batalhas em equipe e um modo Torneio com chave eliminatória e partidas em tempo real.
 
-## Execução
+## 1. Identificação
+
+**Nome do jogo:** O Grande Torneio dos Tronos — Reino de IFPI
+
+**Repositório oficial:** https://github.com/josealberto-coder/game-ifpi-thrones
+
+| Integrante | GitHub | Responsabilidade principal |
+|---|---|---|
+| Vinícius Lucena | [@v95240918-sudo](https://github.com/v95240918-sudo) | Arquitetura e modelagem orientada a objetos |
+| Natanael | [@natanael1087-debug](https://github.com/natanael1087-debug) | Mecânicas de personagens e combate |
+| José Alberto | [@josealberto-coder](https://github.com/josealberto-coder) | Interface web e identidade visual |
+
+## 2. Descrição
+
+O Grande Torneio dos Tronos é um jogo de luta com temática própria do IFPI. O jogador escolhe combatentes de classes distintas e participa de confrontos individuais, batalhas entre equipes ou de um torneio eliminatório.
+
+O projeto foi desenvolvido em TypeScript, utilizando princípios de programação orientada a objetos. A aplicação mantém a separação entre a mecânica do jogo, localizada em `src/`, e os componentes de interface, organizados em `src/ui/`.
+
+## 3. Funcionalidades
+
+### 3.1. Personagens e classes
+
+O jogo possui cinco classes jogáveis, cada uma com atributos e habilidades próprios:
+
+- **Guerreiro:** maior resistência e foco no combate corpo a corpo.
+- **Mago:** utiliza habilidades mágicas e possui regeneração de energia elevada.
+- **Arqueiro:** utiliza ataques à distância e procura manter espaço do adversário.
+- **Vampiro:** possui mecânicas de roubo de vida e pressão em combates prolongados.
+- **Assassino:** prioriza mobilidade, dash e ataques rápidos.
+
+### 3.2. Modos de jogo
+
+- **Duelo Mortal:** combate individual em melhor de três rodadas, com controles para dois jogadores ou combate contra o computador.
+- **Duelo Arcade:** combate em tempo real com movimentação, ataques, defesa, habilidades especiais, combos e efeitos de impacto.
+- **Batalha em equipe:** confronto entre duas equipes, com gerenciamento de participantes e regras próprias.
+- **Torneio:** chave eliminatória com rodadas, confrontos, folgas, progressão dos vencedores, histórico de partidas e apresentação do campeão.
+
+### 3.3. Modo Torneio
+
+A tela do Torneio apresenta o chaveamento visual, os confrontos de cada rodada, os participantes que recebem folga, o cartaz do próximo confronto, o histórico das partidas e a tela de campeão.
+
+As partidas do chaveamento podem ser disputadas em tempo real, utilizando o motor de luta e os controles do Duelo Mortal. O modo também possui opções para definir quem joga, a dificuldade do computador e qual combatente será controlado pelo jogador.
+
+É possível disputar o confronto atual ou utilizar as opções de simulação de partidas e torneio.
+
+### 3.4. Controles do combate
+
+Os controles variam conforme o modo de luta selecionado. Entre as ações disponíveis estão:
+
+- Movimentação para esquerda e direita.
+- Pulo.
+- Agachamento e defesa.
+- Ataques físicos.
+- Habilidades especiais.
+- Dash e movimentação rápida.
+
+No Duelo Mortal, os jogadores utilizam os comandos de teclado apresentados na interface da arena. No Duelo Arcade, são utilizados comandos específicos para movimentação e ações de combate.
+
+### 3.5. Mecânicas do Duelo Arcade
+
+O modo arcade inclui:
+
+- Aceleração e desaceleração com inércia.
+- Limite de velocidade.
+- Colisão entre lutadores.
+- Salto com gravidade.
+- Dash.
+- Defesa com redução de dano.
+- Hitstun e knockback.
+- Hitstop e tremor de câmera.
+- Sistema de combos.
+- Regeneração gradual de energia.
+- Efeitos visuais e projéteis para habilidades específicas.
+- Renderização pixel-perfect dos sprites.
+
+A regeneração de energia no Duelo Arcade varia conforme a classe:
+
+| Classe | Regeneração por segundo |
+|---|---:|
+| Guerreiro | 1 |
+| Mago | 4 |
+| Arqueiro | 2 |
+| Vampiro | 2 |
+| Assassino | 3 |
+
+## 4. Diferenciais criativos
+
+- Universo temático inspirado no ambiente acadêmico do IFPI.
+- Cinco classes com atributos, estilos de combate e habilidades diferentes.
+- Combinação de duelos, batalhas em equipe e torneio eliminatório.
+- Torneio com chaveamento visual, folgas, histórico e campeão.
+- Partidas do torneio integradas ao combate em tempo real.
+- Combate arcade com movimentação baseada em física simplificada e feedback visual de impacto.
+- Identidade visual inspirada em jogos clássicos de luta arcade.
+- Personagens com características visuais individuais e sprites de combate.
+- Arquitetura organizada em camadas, separando mecânica e interface.
+
+## 5. Contribuições
+
+| Integrante | Responsabilidade | Principais contribuições |
+|---|---|---|
+| Vinícius Lucena | Arquitetura | Modelagem das classes, hierarquia de herança, encapsulamento, polimorfismo, sobrescrita e organização do código. |
+| Natanael | Mecânicas | Personagens, habilidades especiais, atributos, balanceamento e regras de combate. |
+| José Alberto | Interface e identidade visual | HTML/CSS, telas, componentes visuais, interação com o jogador, aprimoramento visual dos personagens e identidade arcade. |
+| Todos | Qualidade e integração | Exceções personalizadas, testes automatizados, integração das funcionalidades, validação e correções. |
+
+## 6. Utilização de Inteligência Artificial
+
+As ferramentas de inteligência artificial foram utilizadas como apoio incremental durante o desenvolvimento. As sugestões foram analisadas e adaptadas ao código existente. A equipe permaneceu responsável pela compreensão, integração e validação das alterações.
+
+### 6.1. Vinícius Lucena — Arquitetura e organização do código
+
+**Exemplo 1 — Análise da arquitetura orientada a objetos**
+
+**Objetivo:** compreender e organizar a arquitetura do projeto, identificando responsabilidades das classes, atributos, métodos, herança, encapsulamento, polimorfismo e dependências entre os componentes.
+
+**Prompt utilizado:**
+
+> Analise a estrutura existente do projeto de jogo em TypeScript. Identifique as classes, seus atributos e métodos, as relações de herança e composição, e como os princípios de orientação a objetos — encapsulamento, herança e polimorfismo — estão sendo aplicados. Explique as responsabilidades de cada parte e a relação entre a mecânica e a interface. Considere a estrutura atual do projeto e não proponha uma reescrita desnecessária.
+
+**Resultado e validação:** a IA foi utilizada como apoio para compreender a arquitetura e orientar a organização das responsabilidades. As sugestões foram confrontadas com os arquivos existentes e com a estrutura implementada.
+
+**Exemplo 2 — Evolução controlada da arquitetura**
+
+**Objetivo:** orientar alterações graduais, evitando mudanças amplas que pudessem comprometer dependências e responsabilidades já estabelecidas.
+
+**Prompt utilizado:**
+
+> Vamos evoluir a arquitetura do projeto de forma incremental, alterando um arquivo por vez. Comece por `src/ui/arena.ts`. Antes de propor mudanças, considere as responsabilidades do arquivo e suas dependências com os demais módulos. Preserve o padrão do projeto, explique o que será alterado e apresente o conteúdo completo do arquivo quando houver modificação. Não altere arquivos não solicitados sem justificar a necessidade.
+
+**Resultado e validação:** a IA apoiou a análise e a evolução incremental dos arquivos. As alterações foram integradas ao projeto e a compilação foi verificada com `npm run build`, concluída sem erros.
+
+### 6.2. Natanael — Mecânicas e modo Torneio
+
+**Exemplo 1 — Implementação da interface do modo Torneio**
+
+**Objetivo:** criar a interface visual do modo Torneio utilizando a classe `Torneio` já existente e respeitando a separação entre mecânica e interface.
+
+**Prompt utilizado:**
+
+> No projeto em anexo, implemente o modo torneio. Ele já tem a classe Torneio, mas não tem interface: crie uma tela com o chaveamento visual (rodadas, confrontos, quem folga), cartaz de confronto, tela de campeão e histórico das partidas. Mantenha o padrão do projeto: mecânica em src/, interface em src/ui/, nomes em português e testes em npm test.
+
+**Resultado e validação:** a solicitação orientou a implementação da tela do torneio e dos elementos de acompanhamento da competição, incluindo chaveamento, confrontos, folgas, apresentação do confronto, campeão e histórico. Após a implementação, Natanael informou que executou `npm test` para validar o projeto.
+
+**Exemplo 2 — Partidas do torneio em tempo real**
+
+**Objetivo:** integrar o combate em tempo real às partidas do chaveamento, reutilizando a experiência de jogo do Duelo Mortal.
+
+**Prompt utilizado:**
+
+> No modo torneio as partidas estão sendo jogadas por turnos e ficou sem jogabilidade. Faça cada partida da chave ser uma luta em tempo real, igual ao modo Duelo Mortal, com os mesmos controles e com as opções "quem joga", "dificuldade" e qual combatente eu controlo.
+
+**Resultado e validação:** a solicitação orientou a integração das lutas em tempo real ao fluxo do torneio e a manutenção das opções de configuração de jogador, dificuldade e combatente controlado. Após a implementação, Natanael informou que executou `npm test`.
+
+### 6.3. José Alberto — Interface e identidade visual
+
+**Exemplo 1 — Aprimoramento visual dos personagens**
+
+**Objetivo:** reformular visualmente os cinco personagens, aprimorando os sprites da tela de seleção e das animações de combate, mantendo a identidade individual de cada classe.
+
+**Prompt utilizado:**
+
+> Use este documento como instrução para reformular visualmente os personagens do jogo, tomando a imagem de referência como padrão obrigatório.
+>
+> **Personagens:**
+>
+> **Guerreiro:** armadura dourada com aparência metálica, capacete dourado com visor escuro e crista vermelha, espada prateada com reflexos metálicos, escudo detalhado, capa vermelha e iluminação e sombreamento na armadura.
+>
+> **Mago:** capuz azul, longa barba branca, vestimenta azul com diferentes tonalidades, cajado de madeira com cristal mágico azul brilhante e partículas mágicas ao redor.
+>
+> **Arqueiro:** capuz e roupas verdes detalhadas, cinto marrom, botas e proteções de couro, arco de madeira e aljava com flechas nas costas, mantendo a expressão facial semelhante à referência.
+>
+> **Vampiro:** pele extremamente pálida, cabelos escuros, olhos vermelhos brilhantes, capa preta com interior vermelho e gola alta e pontiaguda, roupa preta com detalhes dourados e cálice na mão.
+>
+> **Assassino:** capuz preto, rosto completamente sombreado, olhos azulados brilhantes, lenço cobrindo parte do rosto, vestimentas pretas e cinzas, cintos, proteções e duas lâminas curvas.
+>
+> **Qualidade visual:** Pixel Art de alta qualidade, contornos definidos, sombreamento detalhado, iluminação dinâmica, reflexos metálicos, texturas nas roupas e armaduras, detalhes anatômicos e proporções consistentes.
+>
+> **Tela de seleção:** preservar os cinco personagens lado a lado, cenário de castelo medieval ao fundo com tochas acesas, bandeiras vermelhas com símbolos dourados e nomes dos personagens em placas na parte inferior.
+>
+> **Animações de combate:** aprimorar os sprites utilizados durante as batalhas, mantendo as características visuais da tela de seleção. Preservar aparência, cores, equipamentos, vestimentas, proporções corporais e formato das armas em idle, caminhada, corrida, salto, ataque, defesa e recebimento de dano.
+>
+> **Regras de implementação:** analisar a estrutura do projeto antes de alterar os arquivos, preservar a arquitetura original, não remover funcionalidades, não alterar desnecessariamente os sistemas de combate e controles, não quebrar animações, preservar nomes, caminhos e referências dos arquivos e manter a compatibilidade entre sprites e sistema de animação. Utilizar transparência quando necessário e ajustar tamanho, posicionamento e enquadramento.
+>
+> **Resultado esperado:** obter um resultado visualmente próximo da imagem de referência, com personagens detalhados e acabamento profissional, tratando a fidelidade visual como prioridade.
+
+**Resultado e validação:** o prompt orientou o aprimoramento artístico dos cinco personagens, da tela de seleção e dos sprites utilizados nas animações de combate, estabelecendo requisitos de fidelidade visual e preservação da arquitetura e dos sistemas existentes.
+
+**Exemplo 2 — Identidade visual arcade**
+
+**Objetivo:** aprimorar a apresentação visual do jogo, adotando uma estética de jogos de luta arcade.
+
+**Prompt utilizado:**
+
+> Adicione no visual do meu jogo uma aparencia arcade, estilo o jogo mortal kombat
+
+**Resultado e validação:** a IA foi utilizada como apoio para orientar a evolução estética da interface e da apresentação visual do jogo, buscando uma identidade inspirada nos jogos clássicos de luta arcade. A validação deve considerar a integração visual com os personagens, cenários e elementos existentes.
+
+## 7. Execução
+
+### 7.1. Requisitos
+
+- Node.js instalado.
+- npm instalado.
+- Navegador moderno.
+
+### 7.2. Instalação e execução
+
+Na pasta raiz do projeto, execute:
 
 ```bash
 npm install
-npm run build        # compila src/ para dist/
-npm run serve        # abre o jogo em um servidor local (abra o endereço mostrado)
+npm run build
+npm run serve
 ```
 
-A pasta `dist/` já vem compilada no pacote: para só jogar, basta servir a pasta. Depois de mexer em
-qualquer arquivo de `src/`, rode `npm run build` de novo, senão a página continua com o código antigo.
+Depois, abra no navegador o endereço local informado pelo comando `npm run serve`.
 
-O jogo carrega módulos ES, então precisa ser aberto por um servidor (não funciona com duplo clique no `index.html`).
+Como a aplicação utiliza módulos ES, não abra o `index.html` diretamente por duplo clique. Utilize um servidor HTTP.
 
-Para testar a mecânica sem a interface:
+A pasta `dist/` contém os arquivos JavaScript gerados pela compilação. Sempre que houver alterações nos arquivos de `src/`, execute novamente `npm run build` antes de testar a aplicação.
+
+### 7.3. Testes automatizados
+
+Para executar a suíte principal:
+
+```bash
+npm test
+```
+
+Testes específicos disponíveis:
 
 ```bash
 npm run teste:equipe
 npm run teste:torneio
 ```
 
-## Estrutura
+### 7.4. Organização do código
 
+```text
+index.html, styles.css       Estrutura e estilos da aplicação
+assets/                      Imagens e recursos visuais
+src/index.ts                 Ponto de entrada/exportações da mecânica
+src/models/                  Jogador, Elenco, habilidades e personagens
+src/turno.ts                 Ações do combate por turnos
+src/batalha.ts               Duelo 1x1 por turnos
+src/batalha_equipe.ts        Batalha entre equipes
+src/chaveamento.ts           Rodadas, confrontos, folgas e progressão da chave
+src/torneio.ts               Coordenação do torneio
+src/luta.ts                  Motor de luta em tempo real
+src/luta_*.ts                Componentes auxiliares da mecânica de luta
+src/erros.ts                 Exceções personalizadas
+src/ui/                      Telas, controles, eventos e apresentação
+src/ui/torneio.ts            Interface do chaveamento e do torneio
+src/ui/campeonato.ts         Integração do torneio com o motor de combate
+src/main.ts                  Inicialização e integração da aplicação
 ```
-index.html, styles.css   interface web (todas as telas na mesma página)
-assets/                  arte da tela inicial e retratos das classes
-src/index.ts             ponto de entrada da mecânica
-src/models/              Jogador, habilidades, Elenco e as classes de personagens
-src/turno.ts             uma ação (ataque ou habilidade)
-src/batalha.ts           duelo 1x1
-src/batalha_equipe.ts    batalha entre equipes
-src/chaveamento.ts       as chaves do torneio (pares, folgas, rodadas e campeão)
-src/torneio.ts           torneio eliminatório por turnos (chaveamento + Batalha)
-src/erros.ts             exceções personalizadas
-src/ui/                  telas e eventos (não têm regras de batalha)
-src/ui/campeonato.ts     o torneio da interface: chave, motor de combate e histórico
-src/ui/torneio.ts        tela do torneio: chaveamento, confronto, campeão e estatísticas
-src/main.ts              liga a interface à mecânica
+
+## 8. Publicação
+
+O projeto possui configuração para publicação pelo GitHub Pages por meio do workflow `.github/workflows/pages.yml`.
+
+**Repositório oficial:**
+
+https://github.com/josealberto-coder/game-ifpi-thrones
+
+**Aplicação publicada:**
+
+Adicionar aqui a URL efetiva do GitHub Pages após a publicação e a confirmação do endereço em *Settings → Pages*.
+
+## Diagrama de classes
+
+O diagrama abaixo representa uma visão geral das principais classes e relações da mecânica do jogo.
+
+```mermaid
+classDiagram
+    class Jogador {
+        <<abstract>>
+        +nome
+        +vida
+        +energia
+        +atacar(alvo) number
+        +receberDano(valor) number
+        +estaVivo() boolean
+        +recuperarVida(valor) void
+        +gastarEnergia(valor) boolean
+        +recuperarEnergia(valor) void
+    }
+
+    class ComHabilidade {
+        <<interface>>
+        +podeUsarHabilidade() boolean
+        +usarHabilidade(alvo) number
+    }
+
+    class Guerreiro
+    class Mago
+    class Arqueiro
+    class Vampiro
+    class Assassino
+
+    class Elenco {
+        +recrutar(id,nome,classe) Personagem
+        +obter(id) Personagem
+        +renovar(id) Personagem
+    }
+
+    class Batalha {
+        +jogar(tipo) ResultadoTurno
+        +jogarAutomatico() ResultadoTurno
+    }
+
+    class BatalhaEmEquipe {
+        +equipeDe(personagem) Equipe
+        +jogar(tipo,alvo) ResultadoTurno
+        +jogarAutomatico() ResultadoTurno
+    }
+
+    class Chaveamento {
+        +registrar(vencedor) Confronto
+    }
+
+    class Torneio {
+        +avancar() Batalha
+        +jogarAutomatico(limiteDeTurnosPorPartida) Personagem
+    }
+
+    class Luta {
+        +passo(entradas) void
+    }
+
+    Jogador <|-- Guerreiro
+    Jogador <|-- Mago
+    Jogador <|-- Arqueiro
+    Jogador <|-- Vampiro
+    Jogador <|-- Assassino
+
+    ComHabilidade <|.. Guerreiro
+    ComHabilidade <|.. Mago
+    ComHabilidade <|.. Arqueiro
+    ComHabilidade <|.. Vampiro
+    ComHabilidade <|.. Assassino
+
+    Elenco ..> Jogador : cria e administra
+    Batalha --> Jogador : utiliza personagens
+    BatalhaEmEquipe --> Jogador : utiliza personagens
+    Torneio --> Chaveamento : organiza confrontos
+    Torneio --> Batalha : partidas por turnos
+    Luta --> Jogador : controla combatentes em tempo real
 ```
 
-A interface só chama as classes da mecânica (`Batalha`, `BatalhaEmEquipe`, `Chaveamento`, `Torneio`, `Luta`, `Elenco`) e mostra o `message` dos erros lançados.
-
-## Modo Torneio
-
-Os combatentes marcados como participantes disputam chaves eliminatórias 1x1 até sobrar um campeão.
-A tela **Torneio** é o centro do modo: mostra o chaveamento completo, o cartaz do próximo confronto,
-o histórico das partidas e as estatísticas de cada competidor.
-
-Por padrão cada partida é uma **luta em tempo real**, com o mesmo motor, os mesmos controles e as
-mesmas regras do Duelo Mortal: melhor de 3 rodadas, pulo, agachamento, bloqueio, golpes alto/baixo,
-anti-aéreo, aéreo, habilidade com energia e finalização.
-
-Na tela **Modos** se escolhe:
-
-- **Como as partidas são jogadas:** *arcade em tempo real* (padrão) ou *por turnos* (ataque,
-  habilidade e turno automático, como no duelo clássico).
-- **Quem joga** e **dificuldade do computador**, iguais às do Duelo Mortal: *você contra o
-  computador*, *jogador 1 contra jogador 2* (duas pessoas revezam os controles na chave inteira) ou
-  *computador contra computador*, para assistir.
-- **Seu combatente** (quando você joga contra o computador): quem fica no seu teclado. Ele entra
-  sempre pela esquerda, e as partidas em que ele não está são disputadas entre computadores.
-- **Chaves:** *sorteio aleatório* (padrão) ou a *ordem da lista*.
-
-Em cada confronto dá para **lutar**, **simular esta partida** ou **simular o torneio** inteiro.
-Quando o confronto da vez é entre computadores, aparece **simular até a sua luta**, que resolve as
-outras partidas e para quando chega a sua vez.
-Quando a partida termina, o resultado vai para a chave e o botão volta para a tela do torneio.
-
-Controles da luta: `A`/`D` andar, `W` pular, `S` agachar, `Shift` bloquear, `F` golpe, `G` golpe
-forte, `H` habilidade (e `←`/`→`, `,`, `.`, `/` para o jogador 2). Em tela de toque, os botões da
-arena. A lista completa aparece embaixo da arena, com os golpes pelo nome de cada classe.
-
-Regras da chave: os pares seguem a ordem da chave (1º x 2º, 3º x 4º...); com número ímpar de
-competidores o último folga e abre a rodada seguinte, para não folgar duas vezes; e cada partida
-começa com vida e energia cheias.
-
-Para testar a mecânica do torneio sem interface, `npm run teste:torneio` roda o torneio por turnos e
-depois um torneio de chave sorteada resolvido no motor arcade. Os testes de `npm test` cobrem a
-montagem das chaves, as folgas, o sorteio, os erros e a recuperação de vida entre as partidas.
-
-## Publicação
-
-O fluxo `.github/workflows/pages.yml` compila o projeto e publica no GitHub Pages a cada push na `main`.
-No repositório, em Settings > Pages, escolha "GitHub Actions" como fonte.
-
-
-## Duelo arcade em tempo real
-
-O modo Duelo agora funciona em tempo real, com movimentação lateral, salto, soco, chute, defesa e habilidade especial. O primeiro lutador é controlado pelo jogador e o segundo possui comportamento automático de aproximação, defesa e ataque. Os atributos e as habilidades continuam vindo das classes originais dos personagens.
-
-### Controles do Duelo
-
-- **A / D:** mover para a esquerda e direita
-- **W:** pular
-- **S:** defender (segure)
-- **J:** soco
-- **K:** chute
-- **L:** habilidade especial
-
-Em dispositivos com tela sensível ao toque, use os botões exibidos na parte inferior da arena.
-
-## Atualização do modo Duelo — mecânica e apresentação 16-bit
-
-O modo Duelo recebeu melhorias de movimentação e feedback de combate:
-
-- aceleração e desaceleração com inércia, limite de velocidade e colisão entre lutadores;
-- salto com gravidade, dash por `Shift` ou toque duplo em `A`/`D`;
-- defesa com redução de dano, hitstun, knockback, hitstop e tremor de câmera;
-- combos por acertos consecutivos e regeneração gradual de energia durante a luta;
-- habilidades especiais com alcance visual e efeitos específicos para Mago, Arqueiro, Vampiro, Assassino e Guerreiro;
-- projéteis visuais para Bola de Fogo e Flecha Precisa;
-- renderização pixel-perfect dos sprites RGBA com pivô bottom-center, sombras de contato e ciclos de movimento;
-- controles por teclado e botões de toque.
-
-Controles: `A/D` ou setas para mover, `W`/seta para cima para pular, `S`/seta para baixo para defender, `J` soco, `K` chute, `L` especial e `Shift` (ou toque duplo para os lados) para dash.
-
-A regeneração de energia no modo Duelo é específica por classe: Guerreiro 1, Mago 4, Arqueiro 2, Vampiro 2 e Assassino 3 pontos por segundo, sempre limitada ao máximo original. Mago e Arqueiro podem acertar ataques básicos à distância; seus chutes continuam corpo a corpo. A IA também ajusta distância, aproximação e frequência de habilidades de acordo com a classe. Os valores-base de vida, ataque, defesa, velocidade, dano das habilidades e custos continuam definidos pelas classes originais.
-
-### Identidade de combate por classe
-
-- **Guerreiro:** investidas curtas e arcos de corte dourados, com foco em pressão corpo a corpo.
-- **Mago:** ataques mágicos à distância, partículas arcanas e maior regeneração de energia.
-- **Arqueiro:** flechas básicas e especiais à distância, com preferência por manter espaço do adversário.
-- **Vampiro:** efeitos rubros e ataques de roubo de vida, com pressão em combates prolongados.
-- **Assassino:** dash mais agressivo, rastros sombrios e maior mobilidade para surpreender o oponente.

@@ -1,3 +1,4 @@
+
 import type { Personagem } from "../index.js";
 import type { Dificuldade } from "../index.js";
 import type { Campeonato, MotorDeTorneio } from "./campeonato.js";
@@ -15,6 +16,7 @@ export class EstadoUI {
     private _alvo: Personagem | null = null;
     private _log: string[] = [];
     private _luta: SessaoLuta | null = null;
+    private _reiniciarPartida: (() => void) | null = null;
     private _quemJoga: QuemJoga = "p1-cpu";
     private _dificuldade: Dificuldade = "normal";
     private _falaJuiz = "Sejam bem-vindos à arena! Que comece o combate!";
@@ -84,6 +86,15 @@ export class EstadoUI {
 
     set luta(valor: SessaoLuta | null) {
         this._luta = valor;
+    }
+
+    /** Função que cria uma nova partida com as escolhas e configurações atuais. */
+    get reiniciarPartida(): (() => void) | null {
+        return this._reiniciarPartida;
+    }
+
+    set reiniciarPartida(valor: (() => void) | null) {
+        this._reiniciarPartida = valor;
     }
 
     get quemJoga(): QuemJoga {
